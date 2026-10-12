@@ -19,13 +19,12 @@ const features = [
     status: "Coming Soon",
   },
   {
-    title: "Lab",
-    gradient: "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)",
-    icon: "🧪",
-    description: "Research & Development",
-    path: "/lab",
-    isAvailable: false,
-    status: "Coming Soon",
+    title: "부동산 실거래",
+    gradient: "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
+    icon: "🏠",
+    description: "Real Estate Analytics",
+    path: "/estate",
+    isAvailable: true,
   },
   {
     title: "OpenAPI",
@@ -43,6 +42,7 @@ const features = [
 const LOCAL_FEATURE_PORTS = {
   "/map": "http://localhost:4000",
   "/openapi": "http://localhost:4100",
+  "/estate": "http://localhost:4200",
 };
 
 function resolveFeaturePath(path) {
