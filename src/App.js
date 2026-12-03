@@ -1,44 +1,153 @@
-import React from "react";
+import React, { useState } from "react";
 
-const features = [
+import useIsPhone from "./useIsPhone";
+
+/*
+  **카드를 성격별로 묶는다**(2026-12-03 사용자 요청).
+
+  종전에는 네 카드가 한 격자에 나란히 있어, 보여 주려고 만든 서비스(포트폴리오)와 개발자가
+  가져다 쓰는 API, 아직 없는 관리 화면이 **같은 무게로** 보였다. 처음 보는 사람은 무엇부터
+  눌러야 할지 알 수 없다.
+
+  그래서 `groups` 배열 하나가 전체 화면을 만든다 — 그룹을 더하거나 카드를 옮기려면 이 배열만
+  고치면 된다(종전의 `features` 배열이 하던 역할을 그대로 이어받았다).
+
+  각 카드: `title`, `gradient`, `icon`, `description`, `path`, `isAvailable`, `status`(비활성 배지).
+*/
+const groups = [
   {
-    title: "시설물 관리",
-    gradient: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
-    icon: "🏢",
-    description: "Facility Management",
-    path: "/map",
-    isAvailable: true,
+    key: "portfolio",
+    title: "포트폴리오",
+    caption: "직접 만들어 운영 중인 서비스",
+    items: [
+      {
+        title: "시설물 관리",
+        gradient: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+        icon: "🏢",
+        description: "현장 조사 · 지도 · 내업 처리",
+        path: "/map",
+        isAvailable: true,
+      },
+      {
+        title: "부동산 실거래",
+        gradient: "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
+        icon: "🏠",
+        description: "20년치 실거래를 지도에서",
+        path: "/estate",
+        isAvailable: true,
+      },
+    ],
   },
   {
-    title: "3D 가시화",
-    gradient: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
-    icon: "🎨",
-    description: "3D Visualization",
-    path: "/3d",
-    isAvailable: false,
-    status: "Coming Soon",
+    key: "api",
+    title: "API",
+    caption: "밖에서 가져다 쓰는 공개 데이터",
+    items: [
+      {
+        title: "OpenAPI",
+        gradient: "linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%)",
+        icon: "🔌",
+        description: "공개 API 목록 · 키 발급 · 실행",
+        path: "/openapi",
+        isAvailable: true,
+      },
+    ],
   },
   {
-    title: "부동산 실거래",
-    gradient: "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
-    icon: "🏠",
-    description: "Real Estate Analytics",
-    path: "/estate",
-    isAvailable: true,
+    key: "admin",
+    title: "관리",
+    caption: "운영자용 화면",
+    items: [
+      {
+        title: "어드민",
+        gradient: "linear-gradient(135deg, #64748b 0%, #334155 100%)",
+        icon: "⚙️",
+        description: "회원 · 사용량 · 배치 상태",
+        path: "/admin",
+        isAvailable: false,
+        status: "개발 예정",
+      },
+    ],
   },
+  /*
+    **플랫폼을 떠받치는 바깥 시스템**(2026-12-03 사용자 요청). 빌드·배포·클러스터·현장
+    데이터처럼 **이 사이트가 아닌 곳**으로 가는 링크다. 위의 서비스 카드와 섞어 두면
+    "눌러 보는 서비스" 와 "운영하다 들어가는 도구" 가 구분되지 않는다.
+
+    - `external: true` 는 **새 탭**으로 연다 — 보던 화면을 잃지 않게. 그리고 로그인이 이
+      사이트와 별개라 돌아올 때 번거롭다.
+    - 주소는 `sj-lab-mapservice`·`sj-lab-openapi-web` 의 "저장소 · 문의" 화면과 **같은 목록**
+      이다. 주소가 바뀌면 세 곳을 함께 고칠 것.
+  */
   {
-    title: "OpenAPI",
-    gradient: "linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%)",
-    icon: "🔌",
-    description: "API Integration",
-    path: "/openapi",
-    isAvailable: true,
+    key: "system",
+    title: "시스템",
+    caption: "빌드 · 배포 · 클러스터 · 현장 데이터",
+    // 서비스 카드와 **같은 크기면 시스템이 더 커 보인다**(6개나 되므로). 작게 줄여
+    // 한눈에 "도구 모음" 으로 읽히게 한다.
+    compact: true,
+    items: [
+      {
+        title: "GitHub",
+        gradient: "linear-gradient(135deg, #334155 0%, #0f172a 100%)",
+        icon: "🐙",
+        description: "플랫폼 소개 · 저장소 모음",
+        path: "https://github.com/stylealist/sj-lab",
+        isAvailable: true,
+        external: true,
+      },
+      {
+        title: "Jenkins",
+        gradient: "linear-gradient(135deg, #d97706 0%, #b45309 100%)",
+        icon: "🔧",
+        description: "빌드 · 배포 파이프라인",
+        path: "https://jenkins.sj-lab.co.kr",
+        isAvailable: true,
+        external: true,
+      },
+      {
+        title: "ArgoCD",
+        gradient: "linear-gradient(135deg, #f97316 0%, #c2410c 100%)",
+        icon: "🚀",
+        description: "배포 상태(GitOps)",
+        path: "https://argo.sj-lab.co.kr",
+        isAvailable: true,
+        external: true,
+      },
+      {
+        title: "쿠버네티스",
+        gradient: "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+        icon: "☸️",
+        description: "클러스터 대시보드",
+        path: "https://dashboard.sj-lab.co.kr",
+        isAvailable: true,
+        external: true,
+      },
+      {
+        title: "Eureka",
+        gradient: "linear-gradient(135deg, #0891b2 0%, #155e75 100%)",
+        icon: "📡",
+        description: "마이크로서비스 등록 현황",
+        path: "https://eureka.sj-lab.co.kr",
+        isAvailable: true,
+        external: true,
+      },
+      {
+        title: "QFieldCloud",
+        gradient: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)",
+        icon: "📍",
+        description: "현장 조사 데이터가 올라가는 곳",
+        path: "https://qfield.sj-lab.co.kr",
+        isAvailable: true,
+        external: true,
+      },
+    ],
   },
 ];
 
-// 로컬 개발 시 sj-lab-mapservice는 이 허브와 다른 포트(4000)에서 별도로 뜨기 때문에
-// 상대경로 "/map"으로는 이동할 수 없다. 운영은 nginx가 sj-lab.co.kr/map/ 을 같은 오리진의
-// 하위 경로로 서빙하므로 상대경로 그대로 둔다. sj-lab-mapservice의 getApiUrl()과 같은 패턴.
+// 로컬 개발 시 각 사이트는 이 허브와 다른 포트에서 별도로 뜨기 때문에 상대경로로는 이동할 수
+// 없다. 운영은 nginx가 sj-lab.co.kr/map/ 처럼 같은 오리진의 하위 경로로 서빙하므로 상대경로
+// 그대로 둔다. sj-lab-mapservice의 getApiUrl()과 같은 패턴.
 const LOCAL_FEATURE_PORTS = {
   "/map": "http://localhost:4000",
   "/openapi": "http://localhost:4100",
@@ -54,16 +163,28 @@ function resolveFeaturePath(path) {
 }
 
 function App() {
+  /*
+    **휴대폰에서도 쓸 수 있어야 한다**(2026-12-03). 종전에는 2열 격자가 390px 화면을 넘어
+    **오른쪽 카드가 잘려** 보이지 않았다. 폰에서는 한 줄에 하나씩 세운다.
+  */
+  const isPhone = useIsPhone();
+  const [hoveredKey, setHoveredKey] = useState("");
+
   const handleCardClick = (feature) => {
-    if (feature.isAvailable) {
-      const target = resolveFeaturePath(feature.path);
-      console.log(`${feature.title} 페이지로 이동: ${target}`);
-      window.location.href = target;
-    } else {
-      alert(
-        `${feature.title}은(는) ${feature.status}입니다.\n\n곧 만나보실 수 있습니다!`
-      );
+    if (!feature.isAvailable) {
+      alert(`${feature.title}은(는) ${feature.status}입니다.\n\n곧 만나보실 수 있습니다!`);
+      return;
     }
+    /*
+      바깥 시스템(빌드·배포·클러스터)은 **새 탭**으로 연다 — 보던 화면을 잃지 않게 하고,
+      그쪽은 로그인이 이 사이트와 별개라 돌아올 때 번거롭다.
+      `noopener`: 새 탭이 `window.opener` 로 이 창을 건드리지 못하게 막는다.
+    */
+    if (feature.external) {
+      window.open(feature.path, "_blank", "noopener,noreferrer");
+      return;
+    }
+    window.location.href = resolveFeaturePath(feature.path);
   };
 
   const handleLogout = () => {
@@ -75,8 +196,8 @@ function App() {
   const username = window.SjLabAuth ? window.SjLabAuth.getUsername() : "";
 
   return (
-    <div style={outerStyle}>
-      <div style={userBoxStyle}>
+    <div style={isPhone ? { ...outerStyle, ...outerPhoneStyle } : outerStyle}>
+      <div style={isPhone ? { ...userBoxStyle, ...userBoxPhoneStyle } : userBoxStyle}>
         {username && (
           <span style={userNameStyle}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={userIconStyle}>
@@ -90,86 +211,152 @@ function App() {
           로그아웃
         </button>
       </div>
-      <div style={containerStyle}>
-        <div style={headerStyle}>
-          <h1 style={titleStyle}>
+
+      <div style={isPhone ? { ...containerStyle, ...containerPhoneStyle } : containerStyle}>
+        <div style={isPhone ? { ...headerStyle, ...headerPhoneStyle } : headerStyle}>
+          <h1 style={isPhone ? { ...titleStyle, ...titlePhoneStyle } : titleStyle}>
             <span style={titleGradient}>SJ-LAB</span>
           </h1>
-          <p style={subtitleStyle}>Creative Developer & Designer</p>
+          <p style={subtitleStyle}>Creative Developer &amp; Designer</p>
         </div>
-        <div style={gridStyle}>
-          {features.map((feature, idx) => (
-            <div
-              key={feature.title}
-              style={{
-                ...cardStyle,
-                ...(feature.isAvailable ? {} : disabledCardStyle),
-              }}
-              onClick={() => handleCardClick(feature)}
-            >
-              <div
-                style={{ ...iconContainerStyle, background: feature.gradient }}
-              >
-                <span style={iconStyle}>{feature.icon}</span>
-              </div>
-              <h3 style={labelStyle}>{feature.title}</h3>
-              <p style={descriptionStyle}>{feature.description}</p>
-              {!feature.isAvailable && (
-                <div style={overlayStyle}>
-                  <div style={overlayContentStyle}>
-                    <span style={overlayTextStyle}>{feature.status}</span>
-                  </div>
-                </div>
-              )}
+
+        {groups.map((group) => (
+          <section key={group.key} style={isPhone ? { ...groupStyle, ...groupPhoneStyle } : groupStyle}>
+            <div style={groupHeadStyle}>
+              <h2 style={groupTitleStyle}>{group.title}</h2>
+              <p style={groupCaptionStyle}>{group.caption}</p>
             </div>
-          ))}
-        </div>
+
+            <div
+              style={
+                isPhone
+                  ? { ...gridStyle, ...gridPhoneStyle }
+                  : group.compact
+                    ? { ...gridStyle, ...gridCompactStyle }
+                    : gridStyle
+              }
+            >
+              {group.items.map((feature) => {
+                const key = group.key + "/" + feature.title;
+                const hovered = hoveredKey === key && feature.isAvailable;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    style={{
+                      ...cardStyle,
+                      ...(group.compact ? cardCompactStyle : null),
+                      ...(isPhone ? cardPhoneStyle : null),
+                      ...(feature.isAvailable ? null : disabledCardStyle),
+                      ...(hovered ? cardHoverStyle : null),
+                    }}
+                    onClick={() => handleCardClick(feature)}
+                    onMouseEnter={() => setHoveredKey(key)}
+                    onMouseLeave={() => setHoveredKey("")}
+                    onFocus={() => setHoveredKey(key)}
+                    onBlur={() => setHoveredKey("")}
+                    aria-disabled={!feature.isAvailable}
+                  >
+                    <div
+                      style={{
+                        ...iconContainerStyle,
+                        ...(group.compact ? iconCompactStyle : null),
+                        background: feature.gradient,
+                      }}
+                    >
+                      <span style={group.compact ? { ...iconStyle, ...iconGlyphCompactStyle } : iconStyle}>
+                        {feature.icon}
+                      </span>
+                    </div>
+                    {/*
+                      제목과 설명은 **한 묶음**이어야 한다. 폰에서 카드를 가로로 눕혔더니
+                      셋이 나란히 늘어서다 설명만 아래 줄로 떨어져 **빈 자리가 생겼다**
+                      (2026-12-03 실제 발생). 묶어 두면 [아이콘][제목 / 설명] 으로 읽힌다.
+                    */}
+                    <span
+                      style={
+                        isPhone || group.compact
+                          ? { ...textWrapStyle, ...textWrapPhoneStyle }
+                          : textWrapStyle
+                      }
+                    >
+                      <span style={labelStyle}>{feature.title}</span>
+                      <span style={descriptionStyle}>{feature.description}</span>
+                    </span>
+                    {!feature.isAvailable && <span style={badgeStyle}>{feature.status}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );
 }
 
+/*
+  **화면 전체를 쓰는 대신 스크롤되는 쪽을 골랐다**(2026-12-03). 종전에는 `height: 100vh` +
+  `overflow: hidden` 이라 내용이 화면보다 커지면 **그냥 잘렸다.** 그룹이 셋이 되면서 큰
+  화면에서도 아슬아슬해졌고, 폰에서는 확실히 잘린다.
+*/
 const outerStyle = {
   position: "relative",
-  height: "100vh",
+  minHeight: "100vh",
   display: "flex",
   justifyContent: "center",
-  alignItems: "center",
-  background: "linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%)",
-  overflow: "hidden",
+  alignItems: "flex-start",
+  /*
+    **바탕색은 `public/index.html` 의 `body` 가 깐다.** 여기서도 같은 그라데이션을 주면
+    내용이 한 화면보다 길어질 때 **두 그라데이션이 서로 다른 높이로 끊겨 경계선처럼
+    보인다**(2026-12-03 실제 발생). 바탕은 한 곳에서만 깐다.
+  */
+  padding: "5rem 2rem 3rem",
+  boxSizing: "border-box",
 };
+
+const outerPhoneStyle = { padding: "4.2rem 0.9rem 2rem" };
 
 const containerStyle = {
   background: "rgba(255, 255, 255, 0.08)",
   backdropFilter: "blur(30px)",
   borderRadius: "2.5rem",
   boxShadow: "0 25px 50px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1)",
-  padding: "3rem 4rem",
+  padding: "3rem 3.5rem 3.5rem",
   display: "flex",
   flexDirection: "column",
-  alignItems: "center",
+  alignItems: "stretch",
+  gap: "2.5rem",
   border: "1px solid rgba(255,255,255,0.1)",
-  maxHeight: "85vh",
-  maxWidth: "85vw",
-  position: "relative",
-  overflow: "hidden",
+  width: "100%",
+  maxWidth: "62rem",
+  boxSizing: "border-box",
 };
 
-const headerStyle = {
-  textAlign: "center",
-  marginBottom: "3rem",
+const containerPhoneStyle = {
+  borderRadius: "1.5rem",
+  padding: "1.75rem 1.1rem 2rem",
+  gap: "1.75rem",
 };
+
+const headerStyle = { textAlign: "center" };
+
+const headerPhoneStyle = { textAlign: "left" };
 
 const titleStyle = {
   fontWeight: 200,
   fontSize: "3.5rem",
-  marginBottom: "1rem",
+  margin: "0 0 0.75rem",
   letterSpacing: "0.25em",
   color: "#ffffff",
   textShadow: "0 2px 10px rgba(0,0,0,0.1)",
   fontFamily: "'Poppins', 'Helvetica Neue', Arial, sans-serif",
   lineHeight: 1.2,
+  // 자간이 넓어 좁은 화면에서 "SJ-" / "LAB" 으로 쪼개졌다 — 한 줄로 둔다
+  whiteSpace: "nowrap",
 };
+
+const titlePhoneStyle = { fontSize: "2.1rem", letterSpacing: "0.18em" };
 
 const titleGradient = {
   background: "linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%)",
@@ -179,7 +366,7 @@ const titleGradient = {
 };
 
 const subtitleStyle = {
-  fontSize: "1rem",
+  fontSize: "0.95rem",
   fontWeight: 300,
   color: "rgba(255, 255, 255, 0.7)",
   letterSpacing: "0.15em",
@@ -187,98 +374,174 @@ const subtitleStyle = {
   margin: 0,
 };
 
+/* 그룹 — 머리말(이름 + 한 줄 설명) + 카드 격자 */
+const groupStyle = {
+  display: "flex",
+  flexDirection: "column",
+  gap: "1.1rem",
+  paddingTop: "1.5rem",
+  borderTop: "1px solid rgba(255,255,255,0.12)",
+};
+
+const groupPhoneStyle = { paddingTop: "1.1rem", gap: "0.85rem" };
+
+const groupHeadStyle = { display: "flex", flexDirection: "column", gap: "0.2rem" };
+
+const groupTitleStyle = {
+  margin: 0,
+  fontSize: "1.05rem",
+  fontWeight: 600,
+  letterSpacing: "0.12em",
+  color: "#ffffff",
+  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+};
+
+const groupCaptionStyle = {
+  margin: 0,
+  fontSize: "0.82rem",
+  fontWeight: 300,
+  color: "rgba(255,255,255,0.55)",
+  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+};
+
+/*
+  **`auto-fill` 이어야 한다**(`auto-fit` 아님). 카드 수가 그룹마다 다른데(3개·1개·1개)
+  `auto-fit` 은 빈 칸을 접어 버려 **카드가 하나뿐인 그룹에서 카드가 폭 전체로 늘어난다** —
+  포트폴리오 카드와 크기가 달라져 같은 종류로 읽히지 않는다(2026-12-03 실제 발생).
+  `auto-fill` 은 빈 칸을 그대로 두어 모든 그룹의 카드가 같은 크기다.
+*/
 const gridStyle = {
   display: "grid",
-  gridTemplateColumns: "repeat(2, 1fr)",
-  gap: "2.5rem 3rem",
-  width: "100%",
+  gridTemplateColumns: "repeat(auto-fill, minmax(14rem, 1fr))",
+  gap: "1.25rem",
 };
+
+/* 폰: 한 줄에 하나. 종전 2열 격자는 390px 화면에서 오른쪽 카드가 잘렸다. */
+const gridPhoneStyle = { gridTemplateColumns: "1fr", gap: "0.8rem" };
+
+/* 시스템 그룹: 작은 카드라 한 줄에 더 많이 선다 */
+const gridCompactStyle = { gridTemplateColumns: "repeat(auto-fill, minmax(11.5rem, 1fr))", gap: "0.75rem" };
 
 const cardStyle = {
   background: "rgba(255, 255, 255, 0.08)",
-  borderRadius: "1.5rem",
-  boxShadow:
-    "0 15px 40px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.1)",
-  padding: "2.5rem 2rem",
+  borderRadius: "1.25rem",
+  boxShadow: "0 15px 40px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.1)",
+  padding: "1.75rem 1.5rem",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
-  transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
+  gap: "0.5rem",
+  transition: "transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s ease, border-color 0.25s ease",
   cursor: "pointer",
-  minWidth: "160px",
-  minHeight: "200px",
   border: "1px solid rgba(255,255,255,0.1)",
   position: "relative",
-  overflow: "hidden",
+  // 단추로 바꿨으므로(키보드로 닿게) 브라우저 기본 모양을 지운다
+  font: "inherit",
+  color: "inherit",
+  textAlign: "center",
+  width: "100%",
+  boxSizing: "border-box",
 };
 
-const disabledCardStyle = {
-  filter: "blur(0.3px)",
-  opacity: 0.9,
-  cursor: "not-allowed",
+/*
+  폰: 아이콘을 왼쪽에 두고 글을 오른쪽에 세워 한 줄로 읽히게 한다(세로 길이를 줄인다).
+  오른쪽 여백을 넉넉히 두는 것은 **"준비 중" 배지가 제목을 덮지 않게** 하기 위해서다.
+*/
+const cardPhoneStyle = {
+  flexDirection: "row",
+  alignItems: "center",
+  textAlign: "left",
+  gap: "0.9rem",
+  padding: "0.9rem 4.5rem 0.9rem 1.1rem",
 };
+
+const textWrapStyle = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: "0.3rem",
+  minWidth: 0,
+};
+
+const textWrapPhoneStyle = { alignItems: "flex-start", gap: "0.15rem" };
+
+/* 시스템 그룹의 작은 카드 — 아이콘을 왼쪽에 두고 글을 오른쪽에 세운다(세로 길이를 줄인다) */
+const cardCompactStyle = {
+  flexDirection: "row",
+  alignItems: "center",
+  textAlign: "left",
+  gap: "0.7rem",
+  padding: "0.8rem 0.9rem",
+  borderRadius: "1rem",
+};
+
+const iconCompactStyle = { width: "40px", height: "40px" };
+
+const iconGlyphCompactStyle = { fontSize: "1.25rem" };
+const cardHoverStyle = {
+  background: "rgba(255, 255, 255, 0.14)",
+  border: "1px solid rgba(255,255,255,0.28)",
+  transform: "translateY(-3px)",
+};
+
+const disabledCardStyle = { opacity: 0.55, cursor: "not-allowed" };
 
 const iconContainerStyle = {
-  width: "70px",
-  height: "70px",
+  width: "60px",
+  height: "60px",
   borderRadius: "50%",
   display: "flex",
   justifyContent: "center",
   alignItems: "center",
-  marginBottom: "1.5rem",
   boxShadow: "0 12px 30px rgba(0,0,0,0.2)",
-  transition: "all 0.4s ease",
-  position: "relative",
+  flexShrink: 0,
 };
 
 const iconStyle = {
-  fontSize: "2.2rem",
+  fontSize: "1.9rem",
   filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.2))",
+  lineHeight: 1,
 };
 
 const labelStyle = {
-  fontSize: "1.1rem",
+  fontSize: "1.02rem",
   fontWeight: 500,
   color: "#ffffff",
-  letterSpacing: "0.08em",
-  textAlign: "center",
+  letterSpacing: "0.04em",
   textShadow: "0 2px 8px rgba(0,0,0,0.15)",
   fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-  margin: "0 0 0.6rem 0",
   lineHeight: 1.3,
 };
 
 const descriptionStyle = {
-  fontSize: "0.85rem",
+  fontSize: "0.82rem",
   fontWeight: 300,
   color: "rgba(255, 255, 255, 0.6)",
-  letterSpacing: "0.08em",
-  textAlign: "center",
+  letterSpacing: "0.02em",
   fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-  margin: 0,
   lineHeight: 1.4,
+  // 좁은 화면에서 "실행" 이 "실 / 행" 으로 쪼개졌다 — 한글은 단어 단위로 끊는다
+  wordBreak: "keep-all",
 };
 
-const overlayStyle = {
+/*
+  **준비 중은 카드를 덮지 않고 배지로 붙인다**(2026-12-03). 종전에는 흰 알약이 카드 한가운데를
+  덮어 **무슨 기능인지 가렸다** — 아직 없다는 사실보다 무엇이 생길지가 더 중요한 정보다.
+*/
+const badgeStyle = {
   position: "absolute",
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  background: "rgba(0, 0, 0, 0.25)",
-  borderRadius: "1.5rem",
-  backdropFilter: "blur(0.5px)",
-};
-
-const overlayContentStyle = {
-  background: "rgba(255, 255, 255, 0.95)",
-  padding: "1rem 2rem",
-  borderRadius: "2rem",
-  boxShadow: "0 10px 30px rgba(0,0,0,0.3)",
-  border: "2px solid rgba(255, 255, 255, 0.8)",
+  top: "0.7rem",
+  right: "0.7rem",
+  padding: "0.15rem 0.5rem",
+  borderRadius: "999px",
+  background: "rgba(255,255,255,0.16)",
+  border: "1px solid rgba(255,255,255,0.22)",
+  color: "rgba(255,255,255,0.85)",
+  fontSize: "0.68rem",
+  fontWeight: 500,
+  letterSpacing: "0.06em",
+  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+  whiteSpace: "nowrap",
 };
 
 const userBoxStyle = {
@@ -290,6 +553,8 @@ const userBoxStyle = {
   gap: "0.75rem",
   zIndex: 10,
 };
+
+const userBoxPhoneStyle = { top: "1rem", right: "0.9rem", gap: "0.5rem" };
 
 // "👤 아이디님" 형태의 로그인 사용자 표시
 const userNameStyle = {
@@ -303,21 +568,18 @@ const userNameStyle = {
   whiteSpace: "nowrap",
 };
 
-const userIconStyle = {
-  flexShrink: 0,
-  color: "rgba(255,255,255,0.75)",
-};
+const userIconStyle = { flexShrink: 0, color: "rgba(255,255,255,0.75)" };
 
 const userIdStyle = {
   fontWeight: 600,
   color: "#ffffff",
-  maxWidth: "180px",
+  maxWidth: "120px",
   overflow: "hidden",
   textOverflow: "ellipsis",
 };
 
 const logoutButtonStyle = {
-  padding: "0.5rem 1rem",
+  padding: "0.45rem 0.9rem",
   borderRadius: "999px",
   border: "1px solid rgba(255,255,255,0.2)",
   background: "rgba(255,255,255,0.08)",
@@ -326,16 +588,8 @@ const logoutButtonStyle = {
   fontWeight: 500,
   letterSpacing: "0.05em",
   cursor: "pointer",
-  zIndex: 10,
-};
-
-const overlayTextStyle = {
-  fontSize: "1rem",
-  fontWeight: 600,
-  color: "#1e293b",
-  letterSpacing: "0.1em",
-  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-  textTransform: "uppercase",
+  whiteSpace: "nowrap",
+  flexShrink: 0,
 };
 
 export default App;

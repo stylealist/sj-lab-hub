@@ -111,23 +111,36 @@
       box-sizing: border-box;
     }
 
+    /*
+      **스크롤되어야 한다**(2026-12-03). 종전에는 카드가 한 화면에 다 들어가서 `overflow:
+      hidden` 으로 잠가 두었는데, 그룹이 넷이 되면서(포트폴리오 · API · 관리 · 시스템)
+      **아래쪽 그룹이 통째로 잘려 보이지 않았다.** 폰에서는 더 심하다.
+    */
     html,
     body {
-      height: 100%;
-      overflow: hidden;
+      min-height: 100%;
+    }
+
+    /*
+      **`html` 에도 바탕색을 깐다.** `body` 의 그라데이션만 두면 내용이 한 화면보다 길어질 때
+      그 아래가 **흰색으로 남는다**(2026-12-03 실제 발생 — 스크롤해 보면 위쪽이 하얬다).
+      단색이라 그라데이션과 이음새가 보이지 않는다.
+    */
+    html {
+      background: #1e293b;
     }
 
     #root {
-      height: 100%;
-      overflow: hidden;
+      min-height: 100%;
     }
 
-    /* 초기 로딩 시 깨짐 방지 */
+    /* 초기 로딩 시 깨짐 방지. `fixed` 는 내용이 길어져도 그라데이션이 끊기지 않게 한다. */
     body {
       background: linear-gradient(135deg,
           #1e293b 0%,
           #334155 50%,
           #475569 100%);
+      background-attachment: fixed;
       font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     }
 
