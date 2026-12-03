@@ -1,6 +1,19 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 import useIsPhone from "./useIsPhone";
+
+/*
+  **API 게이트웨이 접속 확인 주소**(2026-12-03).
+
+  로컬은 게이트웨이가 8100 에 뜨고, 운영은 `api.sj-lab.co.kr` 이다. `resolveFeaturePath`
+  와 같은 hostname 분기를 쓰지 않고 따로 둔 것은, 이 주소가 **이 사이트의 하위 경로가 아니라
+  처음부터 다른 오리진**이기 때문이다(상대경로로 적을 수가 없다).
+*/
+const GATEWAY_CHECK_PATH =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ? "http://localhost:8100/check"
+    : "https://api.sj-lab.co.kr/check";
 
 /*
   **카드를 성격별로 묶는다**(2026-12-03 사용자 요청).
@@ -21,19 +34,19 @@ const groups = [
     caption: "직접 만들어 운영 중인 서비스",
     items: [
       {
-        title: "시설물 관리",
-        gradient: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
-        icon: "🏢",
-        description: "현장 조사 · 지도 · 내업 처리",
-        path: "/map",
-        isAvailable: true,
-      },
-      {
         title: "부동산 실거래",
         gradient: "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
         icon: "🏠",
         description: "20년치 실거래를 지도에서",
         path: "/estate",
+        isAvailable: true,
+      },
+      {
+        title: "시설물 관리",
+        gradient: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+        icon: "🏢",
+        description: "현장 조사 · 지도 · 내업 처리",
+        path: "/map",
         isAvailable: true,
       },
     ],
@@ -67,6 +80,21 @@ const groups = [
         isAvailable: false,
         status: "개발 예정",
       },
+      /*
+        **개발 변경 로그**(2026-12-03 사용자 요청). 버전마다 "무엇을 왜 바꿨고 어떻게
+        확인했는지" 를 남긴 페이지다. 하위 사이트(부동산 · API 센터)에는 이미 링크가 있는데
+        **첫 화면에만 없었다** — 처음 보는 사람이 가장 먼저 궁금해하는 것이 여기 있다.
+        로그인 없이 열리고 이 사이트 밖이므로 새 탭으로 연다.
+      */
+      {
+        title: "개발 변경 로그",
+        gradient: "linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)",
+        icon: "📒",
+        description: "버전마다 무엇을 왜 바꿨는지",
+        path: "https://claude.ai/artifact/HhEYu2UmxSko5h8uef7hB9",
+        isAvailable: true,
+        external: true,
+      },
     ],
   },
   /*
@@ -83,10 +111,27 @@ const groups = [
     key: "system",
     title: "시스템",
     caption: "빌드 · 배포 · 클러스터 · 현장 데이터",
-    // 서비스 카드와 **같은 크기면 시스템이 더 커 보인다**(6개나 되므로). 작게 줄여
+    // 서비스 카드와 **같은 크기면 시스템이 더 커 보인다**(일곱이나 되므로). 작게 줄여
     // 한눈에 "도구 모음" 으로 읽히게 한다.
     compact: true,
     items: [
+      /*
+        **게이트웨이도 다른 것들과 똑같은 크기의 카드다**(2026-12-03 사용자 요청).
+
+        한때 넓은 띠였는데, 같은 묶음 안에서 **혼자만 폭이 달라** 따로 노는 것처럼 보였다.
+        `live: true` 인 카드는 설명 자리에 **지금 상태**를 적고, 누르면 새 탭이 아니라
+        **다시 확인**한다 — 가는 곳이 아니라 읽는 값이기 때문이다.
+      */
+      {
+        title: "API 게이트웨이",
+        gradient: "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
+        icon: "🛰️",
+        description: "모든 요청이 지나는 단일 진입점",
+        path: GATEWAY_CHECK_PATH,
+        isAvailable: true,
+        external: true,
+        live: true,
+      },
       {
         title: "GitHub",
         gradient: "linear-gradient(135deg, #334155 0%, #0f172a 100%)",
@@ -141,6 +186,15 @@ const groups = [
         isAvailable: true,
         external: true,
       },
+      {
+        title: "GeoServer",
+        gradient: "linear-gradient(135deg, #059669 0%, #065f46 100%)",
+        icon: "🗺️",
+        description: "지도 배경 레이어 서버",
+        path: "https://geoserver.sj-lab.co.kr/geoserver",
+        isAvailable: true,
+        external: true,
+      },
     ],
   },
 ];
@@ -169,6 +223,40 @@ function App() {
   */
   const isPhone = useIsPhone();
   const [hoveredKey, setHoveredKey] = useState("");
+
+  /*
+    **게이트웨이가 지금 살아 있는지 직접 물어본다**(2026-12-03 사용자 요청).
+
+    `"확인 중" → "정상 연결" / "응답 없음"` 세 가지로만 말한다. 화면을 열 때 한 번 묻고,
+    카드를 누르면 다시 묻는다(새로고침하지 않고도 다시 볼 수 있게).
+
+    **실패해도 화면은 그대로다.** 게이트웨이가 내려가 있어도 첫 화면은 열려야 한다 —
+    카드 한 칸의 글자만 바뀐다.
+  */
+  const [gatewayState, setGatewayState] = useState({ phase: "checking" });
+
+  const checkGateway = useCallback(() => {
+    setGatewayState({ phase: "checking" });
+    const startedAt = Date.now();
+    // 게이트웨이가 아주 느리거나 막혀 있을 때 "확인 중" 에 영원히 머물지 않게 한다
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = window.setTimeout(() => controller && controller.abort(), 6000);
+    fetch(GATEWAY_CHECK_PATH, { signal: controller ? controller.signal : undefined })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("HTTP " + res.status))))
+      .then((body) =>
+        setGatewayState({
+          phase: "up",
+          message: (body && body.message) || "API 게이트웨이에 연결되었습니다.",
+          elapsed: Date.now() - startedAt,
+        })
+      )
+      .catch(() => setGatewayState({ phase: "down" }))
+      .finally(() => window.clearTimeout(timer));
+  }, []);
+
+  useEffect(() => {
+    checkGateway();
+  }, [checkGateway]);
 
   const handleCardClick = (feature) => {
     if (!feature.isAvailable) {
@@ -220,13 +308,13 @@ function App() {
           <p style={subtitleStyle}>Creative Developer &amp; Designer</p>
         </div>
 
+
         {groups.map((group) => (
           <section key={group.key} style={isPhone ? { ...groupStyle, ...groupPhoneStyle } : groupStyle}>
             <div style={groupHeadStyle}>
               <h2 style={groupTitleStyle}>{group.title}</h2>
               <p style={groupCaptionStyle}>{group.caption}</p>
             </div>
-
             <div
               style={
                 isPhone
@@ -239,10 +327,31 @@ function App() {
               {group.items.map((feature) => {
                 const key = group.key + "/" + feature.title;
                 const hovered = hoveredKey === key && feature.isAvailable;
+                /*
+                  **상태 카드만 `div` 다**(2026-12-03). 안에 "새로고침" 단추가 들어가는데
+                  `button` 안의 `button` 은 올바른 구조가 아니고 키보드로도 닿지 않는다.
+
+                  그래도 **누르는 느낌은 다른 카드와 똑같아야 한다**(사용자 지적) — 카드
+                  어디를 눌러도 응답 원문이 열린다. `role="link"` 와 `tabIndex` 로 키보드
+                  에서도 같게 만든다(Enter·Space).
+                */
+                const Card = feature.live ? "div" : "button";
                 return (
-                  <button
+                  <Card
                     key={key}
-                    type="button"
+                    type={feature.live ? undefined : "button"}
+                    role={feature.live ? "link" : undefined}
+                    tabIndex={feature.live ? 0 : undefined}
+                    onKeyDown={
+                      feature.live
+                        ? (event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              handleCardClick(feature);
+                            }
+                          }
+                        : undefined
+                    }
                     style={{
                       ...cardStyle,
                       ...(group.compact ? cardCompactStyle : null),
@@ -281,10 +390,15 @@ function App() {
                       }
                     >
                       <span style={labelStyle}>{feature.title}</span>
-                      <span style={descriptionStyle}>{feature.description}</span>
+                      {feature.live ? (
+                        <GatewayStatus state={gatewayState} onRecheck={checkGateway} />
+                      ) : (
+                        <span style={descriptionStyle}>{feature.description}</span>
+                      )}
                     </span>
                     {!feature.isAvailable && <span style={badgeStyle}>{feature.status}</span>}
-                  </button>
+
+                  </Card>
                 );
               })}
             </div>
@@ -292,6 +406,64 @@ function App() {
         ))}
       </div>
     </div>
+  );
+}
+
+/*
+  **게이트웨이가 지금 어떤지 카드 안에서 말한다**(2026-12-03 사용자 요청).
+
+  카드 크기는 같은 묶음의 GitHub·Jenkins 와 **똑같다** — 한때 넓은 띠로 두었는데 혼자만
+  폭이 달라 따로 노는 것처럼 보였다. 그래서 설명이 들어갈 자리에 상태를 적는다.
+
+  세 가지만 말한다 — 확인 중 / 정상 연결 / 응답 없음. 색만으로 알리지 않고 **글자로도**
+  적는다(색을 구분하기 어려운 사람에게도 같은 뜻이 전해져야 한다). 정상일 때는 **걸린
+  시간**을 붙여 "되는 것 같다" 가 아니라 방금 받은 값임을 드러낸다.
+
+  **카드를 누르면 다른 카드와 똑같이 응답 원문이 열린다**(2026-12-03 사용자 요청) — 상태
+  카드라고 해서 누르는 느낌이 달라서는 안 된다. 여기 **"새로고침"** 만 따로 다시 물어본다.
+  좁은 카드라 서버가 돌려준 긴 문구는 담지 않는다.
+*/
+function GatewayStatus({ state, onRecheck }) {
+  const phase = state.phase;
+  const tone =
+    phase === "up" ? statusUpStyle : phase === "down" ? statusDownStyle : statusCheckingStyle;
+  const label = phase === "up" ? "정상 연결" : phase === "down" ? "응답 없음" : "확인 중…";
+
+  return (
+    <span style={statusWrapStyle}>
+      <span style={{ ...statusPillStyle, ...tone }}>
+        <span style={{ ...statusDotStyle, background: tone.color }} aria-hidden="true" />
+        {label}
+        {phase === "up" && state.elapsed != null && (
+          <span style={statusElapsedStyle}>{state.elapsed}ms</span>
+        )}
+      </span>
+      {/*
+        **카드 클릭과 분리한다.** 카드 어디를 눌러도 응답 원문이 열리므로, 막지 않으면
+        새로고침을 누를 때 새 탭까지 함께 열린다.
+      */}
+      <button
+        type="button"
+        style={refreshButtonStyle}
+        onClick={(event) => {
+          event.stopPropagation();
+          onRecheck();
+        }}
+        disabled={phase === "checking"}
+        title="게이트웨이에 다시 물어봅니다"
+      >
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M20 11A8 8 0 1 0 18.4 16M20 5v6h-6"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        새로고침
+      </button>
+    </span>
   );
 }
 
@@ -590,6 +762,73 @@ const logoutButtonStyle = {
   cursor: "pointer",
   whiteSpace: "nowrap",
   flexShrink: 0,
+};
+
+
+/* ---- 게이트웨이 상태 ---- */
+
+/* 카드 안에서 상태 배지와 원문 링크를 세로로 쌓는다(설명 한 줄이 들어가던 자리다) */
+const statusWrapStyle = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "flex-start",
+  gap: "0.25rem",
+};
+
+
+
+
+const statusPillStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "0.35rem",
+  padding: "0.14rem 0.55rem",
+  borderRadius: "999px",
+  fontSize: "0.72rem",
+  fontWeight: 600,
+  letterSpacing: "0.02em",
+  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+  whiteSpace: "nowrap",
+};
+
+/* 색은 거들 뿐이고 뜻은 글자가 지닌다 */
+const statusUpStyle = {
+  color: "#6ee7b7",
+  background: "rgba(16, 185, 129, 0.16)",
+  border: "1px solid rgba(110, 231, 183, 0.35)",
+};
+
+const statusDownStyle = {
+  color: "#fca5a5",
+  background: "rgba(239, 68, 68, 0.16)",
+  border: "1px solid rgba(252, 165, 165, 0.35)",
+};
+
+const statusCheckingStyle = {
+  color: "rgba(226, 232, 240, 0.8)",
+  background: "rgba(148, 178, 232, 0.14)",
+  border: "1px solid rgba(148, 178, 232, 0.28)",
+};
+
+const statusDotStyle = { width: "7px", height: "7px", borderRadius: "50%", flexShrink: 0 };
+
+const statusElapsedStyle = { fontWeight: 400, opacity: 0.8, fontVariantNumeric: "tabular-nums" };
+
+
+const refreshButtonStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "0.25rem",
+  padding: "0.12rem 0.45rem",
+  borderRadius: "999px",
+  border: "1px solid rgba(255,255,255,0.2)",
+  background: "rgba(255,255,255,0.08)",
+  color: "rgba(255,255,255,0.78)",
+  fontSize: "0.68rem",
+  fontWeight: 500,
+  cursor: "pointer",
+  whiteSpace: "nowrap",
+  fontFamily: "inherit",
 };
 
 export default App;
