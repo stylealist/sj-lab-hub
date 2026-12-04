@@ -122,26 +122,38 @@
     }
 
     /*
-      **`html` 에도 바탕색을 깐다.** `body` 의 그라데이션만 두면 내용이 한 화면보다 길어질 때
+      **`html` 에도 바탕색을 깐다.** `body` 의 무늬만 두면 내용이 한 화면보다 길어질 때
       그 아래가 **흰색으로 남는다**(2026-12-03 실제 발생 — 스크롤해 보면 위쪽이 하얬다).
-      단색이라 그라데이션과 이음새가 보이지 않는다.
+      단색이라 이음새가 보이지 않는다. **`body` 무늬의 바탕색과 같은 값이어야 한다.**
     */
     html {
-      background: #1e293b;
+      background: #0b1220;
     }
 
     #root {
       min-height: 100%;
     }
 
-    /* 초기 로딩 시 깨짐 방지. `fixed` 는 내용이 길어져도 그라데이션이 끊기지 않게 한다. */
+    /*
+      바탕은 **여기 한 곳에서만** 깐다(App.js 에서 또 주면 둘이 서로 다른 높이로 끊겨
+      경계선처럼 보인다 — 2026-12-03 실제 발생).
+
+      **`no-repeat` 이 꼭 있어야 한다**(2026-12-04). `fixed` 무늬는 화면 크기로 그려지는데,
+      기본값인 `repeat` 이면 **화면 높이마다 같은 무늬가 다시 시작해 가로줄이 생긴다**
+      (실측: 문서 1554px · 화면 1000px 일 때 y=1000 에 선이 보였다).
+      아래쪽은 `background-color` 가 받치므로 빈 곳이 생기지 않는다.
+    */
     body {
-      background: linear-gradient(135deg,
-          #1e293b 0%,
-          #334155 50%,
-          #475569 100%);
+      background-color: #0b1220;
+      background-image:
+        radial-gradient(900px 520px at 12% -8%, rgba(56, 130, 246, 0.20), transparent 60%),
+        radial-gradient(760px 480px at 92% 4%, rgba(99, 102, 241, 0.16), transparent 62%),
+        linear-gradient(180deg, #111c2e 0%, #0b1220 46%, #0b1220 100%);
+      background-repeat: no-repeat;
       background-attachment: fixed;
+      color: #f1f5f9;
       font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* 로딩 중 스타일 */
@@ -150,10 +162,10 @@
       justify-content: center;
       align-items: center;
       height: 100vh;
-      color: white;
-      font-size: 1.2rem;
-      font-weight: 300;
-      letter-spacing: 0.1em;
+      color: rgba(226, 232, 240, 0.65);
+      font-size: 0.95rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
     }
   </style>
 </head>

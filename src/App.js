@@ -16,6 +16,27 @@ const GATEWAY_CHECK_PATH =
     : "https://api.sj-lab.co.kr/check";
 
 /*
+  **색·글꼴을 한곳에 모아 둔다**(2026-12-04 개편).
+
+  종전에는 같은 흰색 반투명 값(`rgba(255,255,255,0.08)` 같은 것)이 파일 곳곳에 흩어져 있어
+  **한 군데만 고치면 화면이 어긋났다.** 이 저장소는 CSS 파일을 쓰지 않으므로(인라인 스타일
+  규칙) 토큰도 여기에 둔다 — 부동산 화면의 `src/theme.js` 와 같은 생각이다.
+
+  **바탕색은 여기 없다.** 바탕은 `public/index.html` 한 곳에서만 깐다.
+*/
+const T = {
+  text: "#f1f5f9",
+  muted: "rgba(226, 232, 240, 0.64)",
+  faint: "rgba(226, 232, 240, 0.42)",
+  surface: "rgba(255, 255, 255, 0.045)",
+  surfaceHover: "rgba(255, 255, 255, 0.085)",
+  line: "rgba(255, 255, 255, 0.10)",
+  lineHover: "rgba(255, 255, 255, 0.26)",
+  font: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+  display: "'Poppins', 'Helvetica Neue', Arial, sans-serif",
+};
+
+/*
   **카드를 성격별로 묶는다**(2026-12-03 사용자 요청).
 
   종전에는 네 카드가 한 격자에 나란히 있어, 보여 주려고 만든 서비스(포트폴리오)와 개발자가
@@ -26,12 +47,20 @@ const GATEWAY_CHECK_PATH =
   고치면 된다(종전의 `features` 배열이 하던 역할을 그대로 이어받았다).
 
   각 카드: `title`, `gradient`, `icon`, `description`, `path`, `isAvailable`, `status`(비활성 배지).
+  각 그룹: `accent`(머리말 앞 작은 막대 색 — 묶음을 눈으로 구분하는 표식이다).
 */
 const groups = [
   {
     key: "portfolio",
     title: "포트폴리오",
     caption: "직접 만들어 운영 중인 서비스",
+    accent: "#38bdf8",
+    /*
+      **이 묶음만 카드가 크다**(2026-12-04). 처음 보는 사람에게 **가장 먼저 눌러 보라고**
+      내놓는 것인데, 종전에는 "관리" · "시스템" 과 카드 크기가 같아 무엇이 중요한지
+      드러나지 않았다. 두 칸짜리 격자라 **빈 칸 없이 한 줄이 꽉 찬다.**
+    */
+    featured: true,
     items: [
       {
         title: "부동산 실거래",
@@ -55,6 +84,7 @@ const groups = [
     key: "api",
     title: "API",
     caption: "밖에서 가져다 쓰는 공개 데이터",
+    accent: "#818cf8",
     items: [
       {
         title: "OpenAPI",
@@ -70,6 +100,7 @@ const groups = [
     key: "admin",
     title: "관리",
     caption: "운영자용 화면",
+    accent: "#a78bfa",
     items: [
       {
         title: "어드민",
@@ -111,27 +142,19 @@ const groups = [
     key: "system",
     title: "시스템",
     caption: "빌드 · 배포 · 클러스터 · 현장 데이터",
-    // 서비스 카드와 **같은 크기면 시스템이 더 커 보인다**(일곱이나 되므로). 작게 줄여
+    accent: "#34d399",
+    // 서비스 카드와 **같은 크기면 시스템이 더 커 보인다**(여덟이나 되므로). 작게 줄여
     // 한눈에 "도구 모음" 으로 읽히게 한다.
     compact: true,
-    items: [
-      /*
-        **게이트웨이도 다른 것들과 똑같은 크기의 카드다**(2026-12-03 사용자 요청).
+    /*
+      **순서는 사용자가 정했다**(2026-12-04): GitHub → Jenkins → ArgoCD → 쿠버네티스 →
+      QFieldCloud → GeoServer → Eureka → API 게이트웨이.
 
-        한때 넓은 띠였는데, 같은 묶음 안에서 **혼자만 폭이 달라** 따로 노는 것처럼 보였다.
-        `live: true` 인 카드는 설명 자리에 **지금 상태**를 적고, 누르면 새 탭이 아니라
-        **다시 확인**한다 — 가는 곳이 아니라 읽는 값이기 때문이다.
-      */
-      {
-        title: "API 게이트웨이",
-        gradient: "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
-        icon: "🛰️",
-        description: "모든 요청이 지나는 단일 진입점",
-        path: GATEWAY_CHECK_PATH,
-        isAvailable: true,
-        external: true,
-        live: true,
-      },
+      코드를 올리는 곳에서 시작해 **빌드 → 배포 → 돌아가는 곳** 으로 흐르고, 현장 데이터와
+      지도 서버를 지나 **서비스 등록·입구**로 끝난다. 2026-12-03 에는 상태가 보이는
+      게이트웨이를 맨 앞에 두었는데, 지금은 **맨 뒤**다.
+    */
+    items: [
       {
         title: "GitHub",
         gradient: "linear-gradient(135deg, #334155 0%, #0f172a 100%)",
@@ -169,15 +192,6 @@ const groups = [
         external: true,
       },
       {
-        title: "Eureka",
-        gradient: "linear-gradient(135deg, #0891b2 0%, #155e75 100%)",
-        icon: "📡",
-        description: "마이크로서비스 등록 현황",
-        path: "https://eureka.sj-lab.co.kr",
-        isAvailable: true,
-        external: true,
-      },
-      {
         title: "QFieldCloud",
         gradient: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)",
         icon: "📍",
@@ -194,6 +208,32 @@ const groups = [
         path: "https://geoserver.sj-lab.co.kr/geoserver",
         isAvailable: true,
         external: true,
+      },
+      {
+        title: "Eureka",
+        gradient: "linear-gradient(135deg, #0891b2 0%, #155e75 100%)",
+        icon: "📡",
+        description: "마이크로서비스 등록 현황",
+        path: "https://eureka.sj-lab.co.kr",
+        isAvailable: true,
+        external: true,
+      },
+      /*
+        **게이트웨이도 다른 것들과 똑같은 크기의 카드다**(2026-12-03 사용자 요청).
+
+        한때 넓은 띠였는데, 같은 묶음 안에서 **혼자만 폭이 달라** 따로 노는 것처럼 보였다.
+        `live: true` 인 카드는 설명 자리에 **지금 상태**를 적고, 누르면 응답 원문을 연다.
+        여기 있는 "새로고침" 만 다시 물어본다.
+      */
+      {
+        title: "API 게이트웨이",
+        gradient: "linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%)",
+        icon: "🛰️",
+        description: "모든 요청이 지나는 단일 진입점",
+        path: GATEWAY_CHECK_PATH,
+        isAvailable: true,
+        external: true,
+        live: true,
       },
     ],
   },
@@ -284,44 +324,72 @@ function App() {
   const username = window.SjLabAuth ? window.SjLabAuth.getUsername() : "";
 
   return (
-    <div style={isPhone ? { ...outerStyle, ...outerPhoneStyle } : outerStyle}>
-      <div style={isPhone ? { ...userBoxStyle, ...userBoxPhoneStyle } : userBoxStyle}>
-        {username && (
-          <span style={userNameStyle}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={userIconStyle}>
-              <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.8" />
-              <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-            <strong style={userIdStyle}>{username}</strong>님
+    <div style={pageStyle}>
+      {/*
+        **머리말은 화면 위에 붙어 따라온다**(2026-12-04 개편). 종전에는 이름(로그아웃)만
+        화면 모서리에 떠 있고 사이트 이름은 본문 안에 있었다 — 아래로 내려가면 **여기가
+        어느 사이트인지 알려 주는 것이 하나도 남지 않았다.**
+      */}
+      <header style={isPhone ? { ...topbarStyle, ...topbarPhoneStyle } : topbarStyle}>
+        <div style={isPhone ? { ...topbarInnerStyle, ...topbarInnerPhoneStyle } : topbarInnerStyle}>
+          <span style={brandStyle}>
+            <span style={brandMarkStyle} aria-hidden="true" />
+            <span style={brandTextStyle}>SJ-LAB</span>
           </span>
-        )}
-        <button style={logoutButtonStyle} onClick={handleLogout} type="button">
-          로그아웃
-        </button>
-      </div>
-
-      <div style={isPhone ? { ...containerStyle, ...containerPhoneStyle } : containerStyle}>
-        <div style={isPhone ? { ...headerStyle, ...headerPhoneStyle } : headerStyle}>
-          <h1 style={isPhone ? { ...titleStyle, ...titlePhoneStyle } : titleStyle}>
-            <span style={titleGradient}>SJ-LAB</span>
-          </h1>
-          <p style={subtitleStyle}>Creative Developer &amp; Designer</p>
+          <div style={userBoxStyle}>
+            {username && (
+              <span style={isPhone ? { ...userNameStyle, ...userNamePhoneStyle } : userNameStyle}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={userIconStyle}>
+                  <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+                <strong style={userIdStyle}>{username}</strong>님
+              </span>
+            )}
+            <button style={logoutButtonStyle} onClick={handleLogout} type="button">
+              로그아웃
+            </button>
+          </div>
         </div>
+      </header>
 
+      <main style={isPhone ? { ...shellStyle, ...shellPhoneStyle } : shellStyle}>
+        {/*
+          **머리글은 왼쪽으로 맞춘다**(2026-12-04). 아래 카드가 전부 왼쪽에서 시작하는데
+          제목만 가운데에 있으면 **두 개의 다른 화면이 붙어 있는 것처럼** 보인다.
+        */}
+        <section style={isPhone ? { ...heroStyle, ...heroPhoneStyle } : heroStyle}>
+          <p style={heroEyebrowStyle}>Creative Developer &amp; Designer</p>
+          <h1 style={isPhone ? { ...heroTitleStyle, ...heroTitlePhoneStyle } : heroTitleStyle}>SJ-LAB</h1>
+          <p style={heroLeadStyle}>
+            지도 · 부동산 · 공개 API — 직접 만들고 운영하는 서비스를 한곳에서 엽니다.
+          </p>
+        </section>
 
         {groups.map((group) => (
           <section key={group.key} style={isPhone ? { ...groupStyle, ...groupPhoneStyle } : groupStyle}>
-            <div style={groupHeadStyle}>
+            {/*
+              **묶음 머리말은 한 줄이다** — 작은 색 막대 · 이름 · 한 줄 설명 · 남는 자리를
+              채우는 가는 선. 종전에는 묶음마다 폭 전체를 가로지르는 선이 먼저 와서
+              **내용보다 선이 먼저 눈에 들어왔다.**
+            */}
+            <div style={isPhone ? { ...groupHeadStyle, ...groupHeadPhoneStyle } : groupHeadStyle}>
+              <span style={{ ...groupBarStyle, background: group.accent }} aria-hidden="true" />
               <h2 style={groupTitleStyle}>{group.title}</h2>
               <p style={groupCaptionStyle}>{group.caption}</p>
+              <span style={groupRuleStyle} aria-hidden="true" />
+              <span style={groupCountStyle}>{group.items.length}</span>
             </div>
+
             <div
               style={
                 isPhone
                   ? { ...gridStyle, ...gridPhoneStyle }
                   : group.compact
                     ? { ...gridStyle, ...gridCompactStyle }
-                    : gridStyle
+                    : group.featured
+                      ? { ...gridStyle, ...gridFeaturedStyle }
+                      : gridStyle
               }
             >
               {group.items.map((feature) => {
@@ -355,6 +423,14 @@ function App() {
                     style={{
                       ...cardStyle,
                       ...(group.compact ? cardCompactStyle : null),
+                      /*
+                        큰 카드에는 묶음 색을 **아주 옅게** 깐다 — 색이 짙으면 카드마다 다른
+                        색 덩어리가 되어 오히려 산만하다. 폰에서는 카드를 눕히므로 빼지 않고
+                        그대로 둔다(세로로 짧아 색이 덜 보인다).
+                      */
+                      ...(group.featured && !group.compact
+                        ? { ...cardFeaturedStyle, backgroundImage: tintFor(group.accent) }
+                        : null),
                       ...(isPhone ? cardPhoneStyle : null),
                       ...(feature.isAvailable ? null : disabledCardStyle),
                       ...(hovered ? cardHoverStyle : null),
@@ -366,45 +442,76 @@ function App() {
                     onBlur={() => setHoveredKey("")}
                     aria-disabled={!feature.isAvailable}
                   >
-                    <div
+                    <span
                       style={{
-                        ...iconContainerStyle,
-                        ...(group.compact ? iconCompactStyle : null),
-                        background: feature.gradient,
+                        ...iconTileStyle,
+                        ...(group.featured && !isPhone ? iconTileFeaturedStyle : null),
+                        ...(group.compact || isPhone ? iconTileSmallStyle : null),
+                        backgroundImage: feature.gradient,
                       }}
                     >
-                      <span style={group.compact ? { ...iconStyle, ...iconGlyphCompactStyle } : iconStyle}>
+                      <span
+                        style={
+                          group.compact || isPhone
+                            ? { ...iconGlyphStyle, ...iconGlyphSmallStyle }
+                            : group.featured
+                              ? { ...iconGlyphStyle, ...iconGlyphFeaturedStyle }
+                              : iconGlyphStyle
+                        }
+                      >
                         {feature.icon}
                       </span>
-                    </div>
+                    </span>
+
                     {/*
                       제목과 설명은 **한 묶음**이어야 한다. 폰에서 카드를 가로로 눕혔더니
                       셋이 나란히 늘어서다 설명만 아래 줄로 떨어져 **빈 자리가 생겼다**
                       (2026-12-03 실제 발생). 묶어 두면 [아이콘][제목 / 설명] 으로 읽힌다.
                     */}
-                    <span
-                      style={
-                        isPhone || group.compact
-                          ? { ...textWrapStyle, ...textWrapPhoneStyle }
-                          : textWrapStyle
-                      }
-                    >
-                      <span style={labelStyle}>{feature.title}</span>
+                    <span style={textWrapStyle}>
+                      <span
+                        style={
+                          group.compact
+                            ? { ...labelStyle, ...labelCompactStyle }
+                            : group.featured && !isPhone
+                              ? { ...labelStyle, ...labelFeaturedStyle }
+                              : labelStyle
+                        }
+                      >
+                        {feature.title}
+                      </span>
                       {feature.live ? (
                         <GatewayStatus state={gatewayState} onRecheck={checkGateway} />
                       ) : (
                         <span style={descriptionStyle}>{feature.description}</span>
                       )}
                     </span>
-                    {!feature.isAvailable && <span style={badgeStyle}>{feature.status}</span>}
 
+                    {/*
+                      **모서리 표시는 한 자리를 함께 쓴다** — 아직 없는 기능은 "개발 예정"
+                      배지, 쓸 수 있는 기능은 화살표다(바깥으로 나가면 ↗, 이 사이트 안이면 →).
+                      준비 중은 카드를 덮지 않고 모서리에만 붙인다(2026-12-03) — 종전에는
+                      흰 알약이 카드 한가운데를 덮어 **무슨 기능인지 가렸다.**
+                    */}
+                    <span style={isPhone ? { ...cornerStyle, ...cornerPhoneStyle } : cornerStyle}>
+                      {feature.isAvailable ? (
+                        <span
+                          style={{ ...arrowStyle, ...(hovered ? arrowHoverStyle : null) }}
+                          aria-hidden="true"
+                        >
+                          {feature.external ? "↗" : "→"}
+                        </span>
+                      ) : (
+                        <span style={badgeStyle}>{feature.status}</span>
+                      )}
+                    </span>
                   </Card>
                 );
               })}
             </div>
           </section>
         ))}
-      </div>
+      </main>
     </div>
   );
 }
@@ -452,7 +559,7 @@ function GatewayStatus({ state, onRecheck }) {
         disabled={phase === "checking"}
         title="게이트웨이에 다시 물어봅니다"
       >
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
             d="M20 11A8 8 0 1 0 18.4 16M20 5v6h-6"
             stroke="currentColor"
@@ -467,327 +574,450 @@ function GatewayStatus({ state, onRecheck }) {
   );
 }
 
+/* ---- 틀 ---- */
+
 /*
   **화면 전체를 쓰는 대신 스크롤되는 쪽을 골랐다**(2026-12-03). 종전에는 `height: 100vh` +
-  `overflow: hidden` 이라 내용이 화면보다 커지면 **그냥 잘렸다.** 그룹이 셋이 되면서 큰
-  화면에서도 아슬아슬해졌고, 폰에서는 확실히 잘린다.
+  `overflow: hidden` 이라 내용이 화면보다 커지면 **그냥 잘렸다.**
+
+  **바탕색을 여기서 주지 않는다**(2026-12-03) — `public/index.html` 의 것과 서로 다른
+  높이로 끊겨 경계선처럼 보인다.
 */
-const outerStyle = {
-  position: "relative",
+const pageStyle = {
   minHeight: "100vh",
   display: "flex",
-  justifyContent: "center",
-  alignItems: "flex-start",
-  /*
-    **바탕색은 `public/index.html` 의 `body` 가 깐다.** 여기서도 같은 그라데이션을 주면
-    내용이 한 화면보다 길어질 때 **두 그라데이션이 서로 다른 높이로 끊겨 경계선처럼
-    보인다**(2026-12-03 실제 발생). 바탕은 한 곳에서만 깐다.
-  */
-  padding: "5rem 2rem 3rem",
+  flexDirection: "column",
   boxSizing: "border-box",
 };
 
-const outerPhoneStyle = { padding: "4.2rem 0.9rem 2rem" };
+/*
+  **머리말은 붙어서 따라온다.** 뒤가 비치되 글이 겹쳐 읽히지 않게 흐리게 깐다.
+  `position: sticky` 라 아래 본문이 밀려나지 않는다.
+*/
+const topbarStyle = {
+  position: "sticky",
+  top: 0,
+  zIndex: 20,
+  background: "rgba(11, 18, 32, 0.72)",
+  backdropFilter: "blur(14px)",
+  WebkitBackdropFilter: "blur(14px)",
+  borderBottom: "1px solid rgba(255,255,255,0.07)",
+};
 
-const containerStyle = {
-  background: "rgba(255, 255, 255, 0.08)",
-  backdropFilter: "blur(30px)",
-  borderRadius: "2.5rem",
-  boxShadow: "0 25px 50px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1)",
-  padding: "3rem 3.5rem 3.5rem",
+const topbarPhoneStyle = { background: "rgba(11, 18, 32, 0.85)" };
+
+const topbarInnerStyle = {
+  maxWidth: "72rem",
+  margin: "0 auto",
+  padding: "0.85rem 2rem",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: "1rem",
+  boxSizing: "border-box",
+};
+
+const topbarInnerPhoneStyle = { padding: "0.7rem 1rem", gap: "0.6rem" };
+
+const brandStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "0.55rem",
+  minWidth: 0,
+};
+
+/* 이름 앞의 작은 표식 — 탭 아이콘과 같은 생각(네 서비스 색을 한 점에 모은 것) */
+const brandMarkStyle = {
+  width: "20px",
+  height: "20px",
+  borderRadius: "7px",
+  background: "linear-gradient(135deg, #38bdf8 0%, #3b82f6 46%, #7c3aed 100%)",
+  boxShadow: "0 4px 14px rgba(59,130,246,0.45)",
+  flexShrink: 0,
+};
+
+const brandTextStyle = {
+  fontFamily: T.display,
+  fontSize: "0.95rem",
+  fontWeight: 600,
+  letterSpacing: "0.16em",
+  color: T.text,
+  whiteSpace: "nowrap",
+};
+
+const shellStyle = {
+  width: "100%",
+  maxWidth: "72rem",
+  margin: "0 auto",
+  padding: "3.5rem 2rem 5rem",
   display: "flex",
   flexDirection: "column",
-  alignItems: "stretch",
-  gap: "2.5rem",
-  border: "1px solid rgba(255,255,255,0.1)",
-  width: "100%",
-  maxWidth: "62rem",
+  gap: "3rem",
   boxSizing: "border-box",
 };
 
-const containerPhoneStyle = {
-  borderRadius: "1.5rem",
-  padding: "1.75rem 1.1rem 2rem",
-  gap: "1.75rem",
+const shellPhoneStyle = { padding: "2rem 1rem 3rem", gap: "2.25rem" };
+
+/* ---- 머리글 ---- */
+
+const heroStyle = { display: "flex", flexDirection: "column", gap: "0.65rem", maxWidth: "46rem" };
+
+const heroPhoneStyle = { gap: "0.5rem" };
+
+const heroEyebrowStyle = {
+  margin: 0,
+  fontFamily: T.font,
+  fontSize: "0.72rem",
+  fontWeight: 500,
+  letterSpacing: "0.22em",
+  textTransform: "uppercase",
+  color: T.faint,
 };
 
-const headerStyle = { textAlign: "center" };
-
-const headerPhoneStyle = { textAlign: "left" };
-
-const titleStyle = {
-  fontWeight: 200,
-  fontSize: "3.5rem",
-  margin: "0 0 0.75rem",
-  letterSpacing: "0.25em",
-  color: "#ffffff",
-  textShadow: "0 2px 10px rgba(0,0,0,0.1)",
-  fontFamily: "'Poppins', 'Helvetica Neue', Arial, sans-serif",
-  lineHeight: 1.2,
+const heroTitleStyle = {
+  margin: 0,
+  fontFamily: T.display,
+  fontWeight: 300,
+  fontSize: "3.4rem",
+  letterSpacing: "0.16em",
+  lineHeight: 1.1,
+  color: T.text,
   // 자간이 넓어 좁은 화면에서 "SJ-" / "LAB" 으로 쪼개졌다 — 한 줄로 둔다
   whiteSpace: "nowrap",
 };
 
-const titlePhoneStyle = { fontSize: "2.1rem", letterSpacing: "0.18em" };
+const heroTitlePhoneStyle = { fontSize: "2.1rem", letterSpacing: "0.12em" };
 
-const titleGradient = {
-  background: "linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%)",
-  WebkitBackgroundClip: "text",
-  WebkitTextFillColor: "transparent",
-  backgroundClip: "text",
-};
-
-const subtitleStyle = {
-  fontSize: "0.95rem",
-  fontWeight: 300,
-  color: "rgba(255, 255, 255, 0.7)",
-  letterSpacing: "0.15em",
-  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+const heroLeadStyle = {
   margin: 0,
+  fontFamily: T.font,
+  fontSize: "0.98rem",
+  fontWeight: 300,
+  lineHeight: 1.65,
+  color: T.muted,
+  wordBreak: "keep-all",
 };
 
-/* 그룹 — 머리말(이름 + 한 줄 설명) + 카드 격자 */
-const groupStyle = {
+/* ---- 묶음 ---- */
+
+const groupStyle = { display: "flex", flexDirection: "column", gap: "1.15rem" };
+
+const groupPhoneStyle = { gap: "0.85rem" };
+
+const groupHeadStyle = {
   display: "flex",
-  flexDirection: "column",
-  gap: "1.1rem",
-  paddingTop: "1.5rem",
-  borderTop: "1px solid rgba(255,255,255,0.12)",
+  alignItems: "center",
+  gap: "0.7rem",
+  minWidth: 0,
 };
 
-const groupPhoneStyle = { paddingTop: "1.1rem", gap: "0.85rem" };
+/* 폰: 한 줄 설명이 제목을 밀어내지 않게 줄여 준다 */
+const groupHeadPhoneStyle = { gap: "0.5rem" };
 
-const groupHeadStyle = { display: "flex", flexDirection: "column", gap: "0.2rem" };
+const groupBarStyle = { width: "3px", height: "18px", borderRadius: "2px", flexShrink: 0 };
 
 const groupTitleStyle = {
   margin: 0,
-  fontSize: "1.05rem",
+  fontFamily: T.font,
+  fontSize: "1.02rem",
   fontWeight: 600,
-  letterSpacing: "0.12em",
-  color: "#ffffff",
-  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+  letterSpacing: "0.04em",
+  color: T.text,
+  whiteSpace: "nowrap",
 };
 
 const groupCaptionStyle = {
   margin: 0,
-  fontSize: "0.82rem",
+  fontFamily: T.font,
+  fontSize: "0.8rem",
   fontWeight: 300,
-  color: "rgba(255,255,255,0.55)",
-  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+  color: T.faint,
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  minWidth: 0,
+};
+
+/* 남는 자리를 채우는 가는 선 — 묶음이 어디서 시작하는지 눈으로 끊어 준다 */
+const groupRuleStyle = {
+  flex: 1,
+  height: "1px",
+  background: "linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0))",
+  minWidth: "1rem",
+};
+
+const groupCountStyle = {
+  fontFamily: T.font,
+  fontSize: "0.72rem",
+  fontWeight: 500,
+  color: T.faint,
+  fontVariantNumeric: "tabular-nums",
+  flexShrink: 0,
 };
 
 /*
-  **`auto-fill` 이어야 한다**(`auto-fit` 아님). 카드 수가 그룹마다 다른데(3개·1개·1개)
+  **`auto-fill` 이어야 한다**(`auto-fit` 아님). 카드 수가 그룹마다 다른데(2개·1개·2개·8개)
   `auto-fit` 은 빈 칸을 접어 버려 **카드가 하나뿐인 그룹에서 카드가 폭 전체로 늘어난다** —
   포트폴리오 카드와 크기가 달라져 같은 종류로 읽히지 않는다(2026-12-03 실제 발생).
   `auto-fill` 은 빈 칸을 그대로 두어 모든 그룹의 카드가 같은 크기다.
 */
 const gridStyle = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fill, minmax(14rem, 1fr))",
-  gap: "1.25rem",
+  gridTemplateColumns: "repeat(auto-fill, minmax(20rem, 1fr))",
+  gap: "1rem",
 };
 
 /* 폰: 한 줄에 하나. 종전 2열 격자는 390px 화면에서 오른쪽 카드가 잘렸다. */
-const gridPhoneStyle = { gridTemplateColumns: "1fr", gap: "0.8rem" };
+const gridPhoneStyle = { gridTemplateColumns: "1fr", gap: "0.7rem" };
 
-/* 시스템 그룹: 작은 카드라 한 줄에 더 많이 선다 */
-const gridCompactStyle = { gridTemplateColumns: "repeat(auto-fill, minmax(11.5rem, 1fr))", gap: "0.75rem" };
+/* 시스템 묶음: 작은 카드라 한 줄에 네 개가 선다(여덟 개가 두 줄로 딱 떨어진다) */
+const gridCompactStyle = {
+  gridTemplateColumns: "repeat(auto-fill, minmax(15.5rem, 1fr))",
+  gap: "0.7rem",
+};
+
+/* 포트폴리오: 한 줄에 두 개 — 카드 둘이 **빈 칸 없이** 한 줄을 채운다 */
+const gridFeaturedStyle = {
+  gridTemplateColumns: "repeat(auto-fill, minmax(26rem, 1fr))",
+  gap: "1.1rem",
+};
+
+/*
+  묶음 색을 아주 옅게 깐 무늬. 8자리 16진수(`#RRGGBBAA`)로 투명도를 붙인다 —
+  `accent` 가 7자리 16진수라 그대로 이어 붙이면 된다.
+*/
+function tintFor(accent) {
+  return "linear-gradient(145deg, " + accent + "22 0%, rgba(255,255,255,0) 62%)";
+}
+
+/* ---- 카드 ---- */
 
 const cardStyle = {
-  background: "rgba(255, 255, 255, 0.08)",
-  borderRadius: "1.25rem",
-  boxShadow: "0 15px 40px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.1)",
-  padding: "1.75rem 1.5rem",
+  position: "relative",
   display: "flex",
   flexDirection: "column",
-  alignItems: "center",
-  gap: "0.5rem",
-  transition: "transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s ease, border-color 0.25s ease",
+  alignItems: "flex-start",
+  /*
+    **아이콘은 위, 글은 아래에 붙인다**(`space-between` + 최소 높이).
+    그냥 쌓아 두면 카드가 **납작하고 넓어** 오른쪽이 텅 빈 것처럼 보였다(2026-12-04 실측
+    113px). 위아래로 벌려 두면 같은 내용이라도 짜임새가 생긴다. 폰·시스템 카드는 가로로
+    눕히므로 이 값을 덮어쓴다.
+  */
+  justifyContent: "space-between",
+  minHeight: "9.5rem",
+  gap: "1rem",
+  padding: "1.4rem 1.4rem 1.5rem",
+  borderRadius: "1.1rem",
+  /*
+    **`background` 가 아니라 `backgroundColor` 다.** 큰 카드에 옅은 무늬(`backgroundImage`)를
+    덧씌우는데, 뒤에 오는 `background` 한 줄이 그 무늬를 **지워 버린다**(줄임 속성이라).
+    마우스를 올렸을 때 색만 바뀌어야 하므로 양쪽 다 색 속성만 쓴다.
+  */
+  backgroundColor: T.surface,
+  border: "1px solid " + T.line,
   cursor: "pointer",
-  border: "1px solid rgba(255,255,255,0.1)",
-  position: "relative",
-  // 단추로 바꿨으므로(키보드로 닿게) 브라우저 기본 모양을 지운다
+  transition:
+    "transform 0.22s cubic-bezier(0.4,0,0.2,1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease",
+  // 단추로 쓰므로(키보드로 닿게) 브라우저 기본 모양을 지운다
   font: "inherit",
   color: "inherit",
-  textAlign: "center",
+  textAlign: "left",
   width: "100%",
   boxSizing: "border-box",
 };
 
+/* 시스템 묶음의 작은 카드 — 아이콘을 왼쪽에 두고 글을 오른쪽에 세운다(세로 길이를 줄인다) */
+const cardCompactStyle = {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "flex-start",
+  minHeight: 0,
+  gap: "0.75rem",
+  padding: "0.85rem 2.2rem 0.85rem 0.9rem",
+  borderRadius: "0.85rem",
+};
+
 /*
   폰: 아이콘을 왼쪽에 두고 글을 오른쪽에 세워 한 줄로 읽히게 한다(세로 길이를 줄인다).
-  오른쪽 여백을 넉넉히 두는 것은 **"준비 중" 배지가 제목을 덮지 않게** 하기 위해서다.
+  오른쪽 여백을 넉넉히 두는 것은 **"개발 예정" 배지가 제목을 덮지 않게** 하기 위해서다.
 */
 const cardPhoneStyle = {
   flexDirection: "row",
   alignItems: "center",
-  textAlign: "left",
-  gap: "0.9rem",
-  padding: "0.9rem 4.5rem 0.9rem 1.1rem",
+  justifyContent: "flex-start",
+  minHeight: 0,
+  gap: "0.8rem",
+  padding: "0.9rem 4.6rem 0.9rem 0.95rem",
+  borderRadius: "0.9rem",
 };
+
+const cardHoverStyle = {
+  backgroundColor: T.surfaceHover,
+  borderColor: T.lineHover,
+  transform: "translateY(-3px)",
+  boxShadow: "0 18px 34px rgba(2, 8, 20, 0.45)",
+};
+
+/* 포트폴리오 카드 — 더 크고, 묶음 색이 옅게 깔린다 */
+const cardFeaturedStyle = {
+  minHeight: "11.5rem",
+  padding: "1.6rem 1.6rem 1.7rem",
+  borderRadius: "1.25rem",
+};
+
+const iconTileFeaturedStyle = { width: "52px", height: "52px", borderRadius: "0.95rem" };
+
+const iconGlyphFeaturedStyle = { fontSize: "1.55rem" };
+
+const labelFeaturedStyle = { fontSize: "1.2rem" };
+
+const disabledCardStyle = { opacity: 0.5, cursor: "not-allowed" };
+
+/*
+  **아이콘은 둥근 네모다**(2026-12-04 개편). 종전에는 60px 원이라 카드마다 커다란 색 덩어리가
+  먼저 보였다 — 읽어야 하는 것은 이름인데 그림이 더 컸다.
+*/
+const iconTileStyle = {
+  width: "44px",
+  height: "44px",
+  borderRadius: "0.8rem",
+  display: "inline-flex",
+  justifyContent: "center",
+  alignItems: "center",
+  boxShadow: "0 8px 20px rgba(2, 8, 20, 0.35)",
+  flexShrink: 0,
+};
+
+const iconTileSmallStyle = { width: "36px", height: "36px", borderRadius: "0.65rem" };
+
+const iconGlyphStyle = { fontSize: "1.3rem", lineHeight: 1 };
+
+const iconGlyphSmallStyle = { fontSize: "1.05rem" };
 
 const textWrapStyle = {
   display: "flex",
   flexDirection: "column",
-  alignItems: "center",
+  alignItems: "flex-start",
   gap: "0.3rem",
   minWidth: 0,
 };
 
-const textWrapPhoneStyle = { alignItems: "flex-start", gap: "0.15rem" };
-
-/* 시스템 그룹의 작은 카드 — 아이콘을 왼쪽에 두고 글을 오른쪽에 세운다(세로 길이를 줄인다) */
-const cardCompactStyle = {
-  flexDirection: "row",
-  alignItems: "center",
-  textAlign: "left",
-  gap: "0.7rem",
-  padding: "0.8rem 0.9rem",
-  borderRadius: "1rem",
-};
-
-const iconCompactStyle = { width: "40px", height: "40px" };
-
-const iconGlyphCompactStyle = { fontSize: "1.25rem" };
-const cardHoverStyle = {
-  background: "rgba(255, 255, 255, 0.14)",
-  border: "1px solid rgba(255,255,255,0.28)",
-  transform: "translateY(-3px)",
-};
-
-const disabledCardStyle = { opacity: 0.55, cursor: "not-allowed" };
-
-const iconContainerStyle = {
-  width: "60px",
-  height: "60px",
-  borderRadius: "50%",
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  boxShadow: "0 12px 30px rgba(0,0,0,0.2)",
-  flexShrink: 0,
-};
-
-const iconStyle = {
-  fontSize: "1.9rem",
-  filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.2))",
-  lineHeight: 1,
-};
-
 const labelStyle = {
+  fontFamily: T.font,
   fontSize: "1.02rem",
-  fontWeight: 500,
-  color: "#ffffff",
-  letterSpacing: "0.04em",
-  textShadow: "0 2px 8px rgba(0,0,0,0.15)",
-  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+  fontWeight: 600,
+  letterSpacing: "0.01em",
   lineHeight: 1.3,
+  color: T.text,
 };
+
+const labelCompactStyle = { fontSize: "0.9rem" };
 
 const descriptionStyle = {
+  fontFamily: T.font,
   fontSize: "0.82rem",
   fontWeight: 300,
-  color: "rgba(255, 255, 255, 0.6)",
-  letterSpacing: "0.02em",
-  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-  lineHeight: 1.4,
+  lineHeight: 1.5,
+  color: T.muted,
   // 좁은 화면에서 "실행" 이 "실 / 행" 으로 쪼개졌다 — 한글은 단어 단위로 끊는다
   wordBreak: "keep-all",
 };
 
-/*
-  **준비 중은 카드를 덮지 않고 배지로 붙인다**(2026-12-03). 종전에는 흰 알약이 카드 한가운데를
-  덮어 **무슨 기능인지 가렸다** — 아직 없다는 사실보다 무엇이 생길지가 더 중요한 정보다.
-*/
-const badgeStyle = {
+/* 모서리 — 화살표(쓸 수 있음)와 "개발 예정" 배지가 같은 자리를 쓴다 */
+const cornerStyle = {
   position: "absolute",
-  top: "0.7rem",
-  right: "0.7rem",
+  top: "1.1rem",
+  right: "1.1rem",
+  display: "inline-flex",
+  alignItems: "center",
+};
+
+const cornerPhoneStyle = { top: "0.8rem", right: "0.9rem" };
+
+const arrowStyle = {
+  fontSize: "0.95rem",
+  lineHeight: 1,
+  color: T.faint,
+  transition: "color 0.2s ease, transform 0.2s ease",
+};
+
+const arrowHoverStyle = { color: T.text, transform: "translate(2px, -2px)" };
+
+const badgeStyle = {
   padding: "0.15rem 0.5rem",
   borderRadius: "999px",
-  background: "rgba(255,255,255,0.16)",
-  border: "1px solid rgba(255,255,255,0.22)",
-  color: "rgba(255,255,255,0.85)",
+  background: "rgba(255,255,255,0.12)",
+  border: "1px solid rgba(255,255,255,0.2)",
+  color: "rgba(255,255,255,0.82)",
+  fontFamily: T.font,
   fontSize: "0.68rem",
   fontWeight: 500,
-  letterSpacing: "0.06em",
-  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+  letterSpacing: "0.04em",
   whiteSpace: "nowrap",
 };
 
-const userBoxStyle = {
-  position: "absolute",
-  top: "1.5rem",
-  right: "1.5rem",
-  display: "flex",
-  alignItems: "center",
-  gap: "0.75rem",
-  zIndex: 10,
-};
+/* ---- 접속자 ---- */
 
-const userBoxPhoneStyle = { top: "1rem", right: "0.9rem", gap: "0.5rem" };
+const userBoxStyle = { display: "flex", alignItems: "center", gap: "0.7rem", minWidth: 0 };
 
-// "👤 아이디님" 형태의 로그인 사용자 표시
 const userNameStyle = {
   display: "flex",
   alignItems: "center",
   gap: "0.35rem",
-  color: "rgba(255,255,255,0.7)",
-  fontSize: "0.85rem",
+  fontFamily: T.font,
+  fontSize: "0.84rem",
   fontWeight: 400,
-  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+  color: T.muted,
   whiteSpace: "nowrap",
+  minWidth: 0,
 };
 
-const userIconStyle = { flexShrink: 0, color: "rgba(255,255,255,0.75)" };
+const userNamePhoneStyle = { fontSize: "0.78rem" };
+
+const userIconStyle = { flexShrink: 0, color: T.faint };
 
 const userIdStyle = {
   fontWeight: 600,
-  color: "#ffffff",
-  maxWidth: "120px",
+  color: T.text,
+  maxWidth: "7.5rem",
   overflow: "hidden",
   textOverflow: "ellipsis",
 };
 
 const logoutButtonStyle = {
-  padding: "0.45rem 0.9rem",
+  padding: "0.4rem 0.85rem",
   borderRadius: "999px",
-  border: "1px solid rgba(255,255,255,0.2)",
-  background: "rgba(255,255,255,0.08)",
-  color: "rgba(255,255,255,0.8)",
-  fontSize: "0.8rem",
+  border: "1px solid " + T.line,
+  background: "rgba(255,255,255,0.06)",
+  color: T.muted,
+  fontFamily: T.font,
+  fontSize: "0.78rem",
   fontWeight: 500,
-  letterSpacing: "0.05em",
+  letterSpacing: "0.03em",
   cursor: "pointer",
   whiteSpace: "nowrap",
   flexShrink: 0,
 };
 
-
 /* ---- 게이트웨이 상태 ---- */
 
-/* 카드 안에서 상태 배지와 원문 링크를 세로로 쌓는다(설명 한 줄이 들어가던 자리다) */
+/* 카드 안에서 상태 배지와 새로고침을 세로로 쌓는다(설명 한 줄이 들어가던 자리다) */
 const statusWrapStyle = {
   display: "flex",
   flexDirection: "column",
   alignItems: "flex-start",
-  gap: "0.25rem",
+  gap: "0.3rem",
 };
-
-
-
 
 const statusPillStyle = {
   display: "inline-flex",
   alignItems: "center",
   gap: "0.35rem",
-  padding: "0.14rem 0.55rem",
+  padding: "0.14rem 0.5rem",
   borderRadius: "999px",
+  fontFamily: T.font,
   fontSize: "0.72rem",
   fontWeight: 600,
-  letterSpacing: "0.02em",
-  fontFamily: "'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
   whiteSpace: "nowrap",
 };
 
@@ -810,25 +1040,24 @@ const statusCheckingStyle = {
   border: "1px solid rgba(148, 178, 232, 0.28)",
 };
 
-const statusDotStyle = { width: "7px", height: "7px", borderRadius: "50%", flexShrink: 0 };
+const statusDotStyle = { width: "6px", height: "6px", borderRadius: "50%", flexShrink: 0 };
 
 const statusElapsedStyle = { fontWeight: 400, opacity: 0.8, fontVariantNumeric: "tabular-nums" };
-
 
 const refreshButtonStyle = {
   display: "inline-flex",
   alignItems: "center",
   gap: "0.25rem",
-  padding: "0.12rem 0.45rem",
+  padding: "0.1rem 0.45rem",
   borderRadius: "999px",
-  border: "1px solid rgba(255,255,255,0.2)",
-  background: "rgba(255,255,255,0.08)",
-  color: "rgba(255,255,255,0.78)",
+  border: "1px solid " + T.line,
+  background: "rgba(255,255,255,0.06)",
+  color: T.muted,
+  fontFamily: T.font,
   fontSize: "0.68rem",
   fontWeight: 500,
   cursor: "pointer",
   whiteSpace: "nowrap",
-  fontFamily: "inherit",
 };
 
 export default App;
