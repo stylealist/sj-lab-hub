@@ -68,6 +68,17 @@ const groups = [
         icon: "🏠",
         description: "20년치 실거래를 지도에서",
         path: "/estate",
+        about: {
+          lead: "집을 보러 다닐 때마다 이 가격이 맞는 건지 알 수가 없었습니다. 호가는 부르는 사람 마음이고, 실제로 얼마에 팔렸는지는 따로 찾아봐야 했습니다. 그래서 실거래 자료를 전부 모아 지도에 올렸습니다.",
+          points: [
+            "지도를 움직이면 그 동네 평균 거래가가 따라옵니다.",
+            "단지를 누르면 평형별로 매매와 전월세가 어떻게 움직였는지 다 나옵니다.",
+            "관심 단지에 “34평이 15억 밑으로 오면 알려 줘” 를 적어 두면 카카오톡이 옵니다.",
+            "다녀와서 느낀 점을 교통 · 학군 · 소음 · 관리 · 주차 점수로 남기고 사진도 붙입니다. 여러 단지를 나란히 놓고 비교합니다.",
+            "휴대폰에서도 됩니다. 임장은 어차피 현장에서 적는 거니까요.",
+          ],
+          built: "화면은 React, 조회는 Spring, 자료는 PostgreSQL 에 담았습니다. 실거래가 2,100만 건쯤 쌓여 있고 새 거래는 정해진 시각에 받아 옵니다.",
+        },
         isAvailable: true,
       },
       {
@@ -76,6 +87,17 @@ const groups = [
         icon: "🏢",
         description: "현장 조사 · 지도 · 내업 처리",
         path: "/map",
+        about: {
+          lead: "현장에서는 수첩에 적고 사진은 휴대폰으로 찍고, 사무실에 와서 다시 옮겨 적었습니다. 옮기는 사이에 빠지는 게 꼭 생겼습니다. 그 사이를 없애 보려고 만들었습니다.",
+          points: [
+            "현장에서 찍은 사진 · 음성 · 영상이 지도의 그 자리에서 바로 재생됩니다.",
+            "보수가 필요하면 접수 → 처리중 → 완료로 상태를 남기고 처리 전후 사진을 올립니다.",
+            "처리 결과는 보고서 한 장으로 내려받습니다.",
+            "편의점 · 버스정류장 · 병원 · CCTV 같은 것도 같이 켜 볼 수 있습니다.",
+            "시도에서 읍면동까지 좁혀 찾고, 핀이 겹치면 확대했을 때 펼쳐집니다.",
+          ],
+          built: "지도는 OpenLayers, 서버는 Spring, 자료는 PostGIS 에 있습니다. 현장 앱이 올린 건 30초마다 받아 옵니다.",
+        },
         isAvailable: true,
       },
     ],
@@ -92,6 +114,17 @@ const groups = [
         icon: "🔌",
         description: "공개 API 목록 · 키 발급 · 실행",
         path: "/openapi",
+        about: {
+          lead: "데이터를 모아 놓고 혼자만 쓰면 아깝습니다. 그런데 남이 쓰려면 보통 문서부터 읽어야 해서 번거롭습니다. 문서 대신 화면에서 바로 눌러 보게 만들었습니다.",
+          points: [
+            "어떤 API 가 열려 있고 무슨 값을 넣어야 하는지 화면이 알아서 그립니다. API 가 늘어도 화면은 안 고칩니다.",
+            "로그인하면 키가 하나 알아서 생깁니다.",
+            "값을 넣고 눌러 보면 응답이랑 걸린 시간, 크기가 바로 나옵니다.",
+            "curl · JavaScript · Python 예시 코드를 복사해서 그대로 쓰면 됩니다.",
+            "키마다 하루에 몇 번 썼는지 쌓입니다.",
+          ],
+          built: "화면은 React, 중계는 Spring 입니다. 데이터는 지도 서버에 물어서 그대로 넘겨줍니다. 같은 걸 두 군데 두면 나중에 한쪽만 고치게 되니까요.",
+        },
         isAvailable: true,
       },
     ],
@@ -108,6 +141,13 @@ const groups = [
         icon: "⚙️",
         description: "회원 · 사용량 · 배치 상태",
         path: "/admin",
+        about: {
+          lead: "회원이 몇 명인지, API 를 얼마나 쓰는지, 수집이 잘 돌고 있는지를 지금은 DB 와 여러 도구를 따로 열어서 봅니다. 한 화면에 모으려고 자리만 잡아 뒀습니다.",
+          points: [
+            "아직 안 만들었습니다.",
+            "무엇을 모아야 할지가 분명해지면 그때 만들 생각입니다.",
+          ],
+        },
         isAvailable: false,
         status: "개발 예정",
       },
@@ -123,6 +163,15 @@ const groups = [
         icon: "📒",
         description: "버전마다 무엇을 왜 바꿨는지",
         path: "https://claude.ai/artifact/HhEYu2UmxSko5h8uef7hB9",
+        about: {
+          lead: "결과물만 남으면 어떻게 거기까지 갔는지는 사라집니다. 그래서 버전마다 무엇을 왜 바꿨고 어떻게 확인했는지 적어 두고 있습니다.",
+          points: [
+            "지금 164개가 쌓였습니다.",
+            "잘된 것만 적으면 다음에 또 같은 실수를 합니다. 헛짚은 것과 되돌린 것도 같이 적습니다.",
+            "개발자가 아닌 사람도 읽을 수 있게 썼습니다.",
+            "로그인 없이 열립니다.",
+          ],
+        },
         isAvailable: true,
         external: true,
       },
@@ -161,6 +210,14 @@ const groups = [
         icon: "🐙",
         description: "플랫폼 소개 · 저장소 모음",
         path: "https://github.com/stylealist/sj-lab",
+        about: {
+          lead: "코드가 있는 곳입니다. 화면, 서버, 수집, 배포 설정을 하는 일별로 저장소를 나눠 뒀습니다.",
+          pointsLabel: "여기서 볼 수 있는 것",
+          points: [
+            "저장소마다 소개 문서가 붙어 있습니다.",
+            "첫 화면 문서를 보면 전체가 어떻게 이어지는지 알 수 있습니다.",
+          ],
+        },
         isAvailable: true,
         external: true,
       },
@@ -170,6 +227,15 @@ const groups = [
         icon: "🔧",
         description: "빌드 · 배포 파이프라인",
         path: "https://jenkins.sj-lab.co.kr",
+        about: {
+          lead: "코드를 올릴 때마다 빌드하고 서버에 올리는 걸 손으로 하면 금방 지칩니다. 그 일을 대신 합니다.",
+          pointsLabel: "여기서 하는 일",
+          points: [
+            "코드가 올라오면 프로그램을 만들어 이미지로 보관소에 올립니다.",
+            "배포 설정에 적힌 이미지 번호도 알아서 바꿔 둡니다.",
+            "화면 사이트(허브 · 지도 · API · 부동산)는 이미지 대신 파일을 웹서버에 복사합니다.",
+          ],
+        },
         isAvailable: true,
         external: true,
       },
@@ -179,6 +245,15 @@ const groups = [
         icon: "🚀",
         description: "배포 상태(GitOps)",
         path: "https://argo.sj-lab.co.kr",
+        about: {
+          lead: "서버에 손으로 고친 것과 문서에 적어 둔 것이 어긋나면 나중에 아무도 진짜를 모릅니다. 그래서 배포 설정은 글로만 바꾸고, 서버가 그 글을 따라가게 했습니다.",
+          pointsLabel: "여기서 하는 일",
+          points: [
+            "설정 저장소를 지켜보다가 달라지면 알아서 맞춥니다.",
+            "지금 무엇이 몇 번으로 떠 있는지, 어긋난 게 있는지 여기서 봅니다.",
+            "새 서비스는 여기 등록을 안 하면 번호만 바뀌고 아무 일도 안 일어납니다.",
+          ],
+        },
         isAvailable: true,
         external: true,
       },
@@ -188,6 +263,15 @@ const groups = [
         icon: "☸️",
         description: "클러스터 대시보드",
         path: "https://dashboard.sj-lab.co.kr",
+        about: {
+          lead: "서비스가 실제로 돌아가는 곳입니다. 한 대가 죽어도 끊기지 않게 여러 대로 띄워 둡니다.",
+          pointsLabel: "여기서 보는 것",
+          points: [
+            "무엇이 몇 대 떠 있는지, 자꾸 다시 뜨고 있지는 않은지 봅니다.",
+            "비밀번호나 키는 코드에 적지 않고 여기 보관합니다.",
+            "띄우고 내리는 건 직접 합니다.",
+          ],
+        },
         isAvailable: true,
         external: true,
       },
@@ -197,6 +281,15 @@ const groups = [
         icon: "📍",
         description: "현장 조사 데이터가 올라가는 곳",
         path: "https://qfield.sj-lab.co.kr",
+        about: {
+          lead: "현장에서 찍어 올린 게 제일 먼저 도착하는 곳입니다. 현장이랑 사무실 사이의 창고라고 보면 됩니다.",
+          pointsLabel: "여기서 하는 일",
+          points: [
+            "사진, 음성, 영상이 여기 먼저 쌓입니다.",
+            "30초마다 도는 프로그램이 이걸 지도 DB 로 옮깁니다.",
+            "시설물 화면에서 첨부를 틀면 결국 여기 있는 원본을 받아 옵니다.",
+          ],
+        },
         isAvailable: true,
         external: true,
       },
@@ -206,6 +299,14 @@ const groups = [
         icon: "🗺️",
         description: "지도 배경 레이어 서버",
         path: "https://geoserver.sj-lab.co.kr/geoserver",
+        about: {
+          lead: "지도 배경을 내려주는 서버입니다. 행정구역 경계처럼 잘 안 바뀌는 자료를 여기서 꺼내 씁니다.",
+          pointsLabel: "여기서 하는 일",
+          points: [
+            "공간 자료를 지도가 읽을 수 있는 형태로 내보냅니다.",
+            "관리 화면은 주소 뒤에 /geoserver 를 붙여야 나옵니다.",
+          ],
+        },
         isAvailable: true,
         external: true,
       },
@@ -215,6 +316,15 @@ const groups = [
         icon: "📡",
         description: "마이크로서비스 등록 현황",
         path: "https://eureka.sj-lab.co.kr",
+        about: {
+          lead: "서버가 늘거나 주소가 바뀔 때마다 설정을 고치는 게 번거롭습니다. 서버들이 알아서 자기 주소를 적어 두는 명부입니다.",
+          pointsLabel: "여기서 하는 일",
+          points: [
+            "서버가 뜨면 스스로 이름이랑 주소를 올립니다.",
+            "게이트웨이는 이 명부를 보고 요청을 넘깁니다.",
+            "서버를 다시 띄운 직후에는 옛날 주소가 잠깐 남아 있기도 합니다.",
+          ],
+        },
         isAvailable: true,
         external: true,
       },
@@ -231,6 +341,15 @@ const groups = [
         icon: "🛰️",
         description: "모든 요청이 지나는 단일 진입점",
         path: GATEWAY_CHECK_PATH,
+        about: {
+          lead: "화면이 서비스 주소를 전부 알고 있으면 주소 하나 바뀔 때마다 다 고쳐야 합니다. 그래서 입구를 하나로 모았습니다.",
+          pointsLabel: "여기서 하는 일",
+          points: [
+            "주소 앞부분(/map, /estate, /open-api 같은 것)을 보고 알맞은 서버로 넘깁니다.",
+            "어느 사이트에서 부를 수 있는지도 여기서 정합니다.",
+            "이 카드에 보이는 상태는 지금 이 입구에 직접 물어본 결과입니다.",
+          ],
+        },
         isAvailable: true,
         external: true,
         live: true,
@@ -263,6 +382,9 @@ function App() {
   */
   const isPhone = useIsPhone();
   const [hoveredKey, setHoveredKey] = useState("");
+
+  // 설명 창에 띄울 카드(없으면 닫힌 상태)
+  const [about, setAbout] = useState(null);
 
   /*
     **게이트웨이가 지금 살아 있는지 직접 물어본다**(2026-12-03 사용자 요청).
@@ -396,30 +518,26 @@ function App() {
                 const key = group.key + "/" + feature.title;
                 const hovered = hoveredKey === key && feature.isAvailable;
                 /*
-                  **상태 카드만 `div` 다**(2026-12-03). 안에 "새로고침" 단추가 들어가는데
-                  `button` 안의 `button` 은 올바른 구조가 아니고 키보드로도 닿지 않는다.
+                  **카드는 `button` 이 아니라 `div` 다**(2026-12-04).
 
-                  그래도 **누르는 느낌은 다른 카드와 똑같아야 한다**(사용자 지적) — 카드
-                  어디를 눌러도 응답 원문이 열린다. `role="link"` 와 `tabIndex` 로 키보드
-                  에서도 같게 만든다(Enter·Space).
+                  종전에는 상태 카드 하나만 `div` 였다. 이제 **모든 카드 안에 "설명" 단추**가
+                  들어가는데, `button` 안의 `button` 은 올바른 구조가 아니고 키보드로도 닿지
+                  않는다(상태 카드에서 이미 겪은 일이다).
+
+                  대신 **누르는 느낌은 그대로여야 한다** — `role="link"` · `tabIndex` ·
+                  Enter/Space 처리를 붙여 키보드에서도 단추와 같게 만든다.
                 */
-                const Card = feature.live ? "div" : "button";
                 return (
-                  <Card
+                  <div
                     key={key}
-                    type={feature.live ? undefined : "button"}
-                    role={feature.live ? "link" : undefined}
-                    tabIndex={feature.live ? 0 : undefined}
-                    onKeyDown={
-                      feature.live
-                        ? (event) => {
-                            if (event.key === "Enter" || event.key === " ") {
-                              event.preventDefault();
-                              handleCardClick(feature);
-                            }
-                          }
-                        : undefined
-                    }
+                    role="link"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        handleCardClick(feature);
+                      }
+                    }}
                     style={{
                       ...cardStyle,
                       ...(group.compact ? cardCompactStyle : null),
@@ -494,6 +612,29 @@ function App() {
                       흰 알약이 카드 한가운데를 덮어 **무슨 기능인지 가렸다.**
                     */}
                     <span style={isPhone ? { ...cornerStyle, ...cornerPhoneStyle } : cornerStyle}>
+                      {/*
+                        **"이게 뭐예요?" 단추**(2026-12-04 사용자 요청). 카드의 한 줄 설명만
+                        보고는 **무엇을 하는 곳인지** 알기 어렵다 — 특히 시스템 묶음의 도구들은
+                        이름만으로는 짐작이 안 된다.
+
+                        카드를 누르면 그곳으로 가 버리므로 **읽기만 하고 싶을 때** 쓸 자리가
+                        따로 있어야 한다. `stopPropagation()` 이 없으면 설명을 누를 때 카드까지
+                        함께 눌린다.
+                      */}
+                      {feature.about && (
+                        <button
+                          type="button"
+                          style={infoButtonStyle}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setAbout(feature);
+                          }}
+                          aria-label={feature.title + " 설명 보기"}
+                          title="무엇을 하는 곳인지 봅니다"
+                        >
+                          ?
+                        </button>
+                      )}
                       {feature.isAvailable ? (
                         <span
                           style={{ ...arrowStyle, ...(hovered ? arrowHoverStyle : null) }}
@@ -505,15 +646,138 @@ function App() {
                         <span style={badgeStyle}>{feature.status}</span>
                       )}
                     </span>
-                  </Card>
+                  </div>
                 );
               })}
             </div>
           </section>
         ))}
       </main>
+
+      {about && (
+        <AboutDialog
+          feature={about}
+          isPhone={isPhone}
+          onOpen={() => {
+            setAbout(null);
+            handleCardClick(about);
+          }}
+          onClose={() => setAbout(null)}
+        />
+      )}
     </div>
   );
+}
+
+/*
+  **무엇을 하는 곳인지 읽는 창**(2026-12-04 사용자 요청).
+
+  카드의 한 줄 설명만으로는 **처음 보는 사람이 무엇을 하는 곳인지** 알 수 없다. 특히
+  시스템 묶음(Jenkins · ArgoCD · Eureka …)은 이름만으로 짐작이 안 된다.
+
+  **화면 가운데 창**이다. 카드 옆에 붙는 쪽지로 두면 폰에서 들어갈 자리가 없고, 카드 안에
+  펼치면 격자가 밀려 다른 카드들이 춤춘다.
+
+  - **`position: fixed` 를 가둘 요소가 없다** — 이 화면에는 `transform` 을 쓰는 조상이
+    없으므로 부동산 화면처럼 `createPortal` 로 빼낼 필요가 없다.
+  - **Esc 로 닫힌다.** 뒷배경을 눌러도 닫히고, 창 안을 누르면 닫히지 않는다.
+  - 창 안에 **"열기" 단추**를 둔다 — 읽어 보고 바로 갈 수 있어야 한다. 아직 없는 기능
+    (어드민)에는 그 단추를 두지 않는다.
+*/
+function AboutDialog({ feature, isPhone, onOpen, onClose }) {
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const about = feature.about || { lead: "", points: [] };
+
+  return (
+    <div style={backdropStyle} onClick={onClose} role="presentation">
+      <div
+        style={isPhone ? { ...dialogStyle, ...dialogPhoneStyle } : dialogStyle}
+        role="dialog"
+        aria-modal="true"
+        aria-label={feature.title + " 설명"}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div style={dialogHeadStyle}>
+          <span style={{ ...iconTileStyle, backgroundImage: feature.gradient }}>
+            <span style={iconGlyphStyle}>{feature.icon}</span>
+          </span>
+          <span style={dialogTitleWrapStyle}>
+            <span style={dialogTitleStyle}>{feature.title}</span>
+            <span style={dialogKindStyle}>
+              {feature.isAvailable ? (feature.external ? "바깥 시스템 · 새 탭" : "이 플랫폼의 서비스") : feature.status}
+            </span>
+          </span>
+          <button type="button" style={dialogCloseStyle} onClick={onClose} aria-label="닫기">
+            ✕
+          </button>
+        </div>
+
+        {/*
+          굵게 쓸 자리를 `**...**` 로 적어 두고 여기서 나눈다 — 설명을 적을 때 HTML 을
+          쓰지 않아도 되게(값은 이 파일 안에서만 오므로 안전하다).
+        */}
+        <p style={dialogSummaryStyle}>{renderEmphasis(about.lead)}</p>
+
+        {/*
+          **"할 수 있는 것" 이라는 이름을 붙인다**(2026-12-04 사용자 지적: 설명이 너무
+          딱딱하다). 그냥 줄만 늘어놓으면 사전처럼 읽힌다 — 왜 만들었는지(위 문단) 다음에
+          무엇을 할 수 있는지가 와야 포트폴리오로 읽힌다.
+          바깥 도구는 만든 것이 아니므로 "여기서 하는 일" 처럼 이름만 바꾼다.
+        */}
+        <div style={dialogSectionStyle}>
+          <p style={dialogSectionLabelStyle}>{about.pointsLabel || "할 수 있는 것"}</p>
+          <ul style={dialogListStyle}>
+            {about.points.map((point) => (
+              <li key={point} style={dialogItemStyle}>
+                {renderEmphasis(point)}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {about.built && (
+          <div style={dialogSectionStyle}>
+            <p style={dialogSectionLabelStyle}>만든 것</p>
+            <p style={dialogBuiltStyle}>{renderEmphasis(about.built)}</p>
+          </div>
+        )}
+
+        <div style={dialogFootStyle}>
+          {feature.isAvailable && (
+            <button type="button" style={dialogOpenStyle} onClick={onOpen}>
+              열기 {feature.external ? "↗" : "→"}
+            </button>
+          )}
+          <button type="button" style={dialogGhostStyle} onClick={onClose}>
+            닫기
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* `**굵게**` 로 적어 둔 토막을 굵은 글씨로 바꾼다 */
+function renderEmphasis(text) {
+  if (!text) return null;
+  return String(text)
+    .split("**")
+    .map((part, index) =>
+      index % 2 === 1 ? (
+        <strong key={index} style={dialogStrongStyle}>
+          {part}
+        </strong>
+      ) : (
+        <React.Fragment key={index}>{part}</React.Fragment>
+      )
+    );
 }
 
 /*
@@ -833,7 +1097,12 @@ const cardCompactStyle = {
   justifyContent: "flex-start",
   minHeight: 0,
   gap: "0.75rem",
-  padding: "0.85rem 2.2rem 0.85rem 0.9rem",
+  /*
+    오른쪽 여백은 **모서리 표시가 차지하는 만큼**이다 — 설명 단추(18px) + 사이 7px +
+    화살표(15px) + 모서리 자리 17.6px ≈ 58px. 2.2rem 으로 두었더니 설명 단추가 생기면서
+    **긴 이름이 그 밑으로 파고들었다**(실측 1500px 에서 QFieldCloud).
+  */
+  padding: "0.85rem 3.9rem 0.85rem 0.9rem",
   borderRadius: "0.85rem",
 };
 
@@ -923,16 +1192,40 @@ const descriptionStyle = {
   wordBreak: "keep-all",
 };
 
-/* 모서리 — 화살표(쓸 수 있음)와 "개발 예정" 배지가 같은 자리를 쓴다 */
+/* 모서리 — 설명 단추, 그리고 화살표(쓸 수 있음)나 "개발 예정" 배지가 나란히 선다 */
 const cornerStyle = {
   position: "absolute",
   top: "1.1rem",
   right: "1.1rem",
   display: "inline-flex",
   alignItems: "center",
+  gap: "0.45rem",
 };
 
 const cornerPhoneStyle = { top: "0.8rem", right: "0.9rem" };
+
+/*
+  "이게 뭐예요?" 단추 — 화살표 옆에 **같은 크기**로 둔다. 더 크면 카드의 주인공이
+  설명 단추가 되어 버리고, 더 작으면 손가락으로 누르기 어렵다.
+*/
+const infoButtonStyle = {
+  width: "18px",
+  height: "18px",
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  borderRadius: "50%",
+  border: "1px solid " + T.line,
+  background: "rgba(255,255,255,0.07)",
+  color: T.faint,
+  fontFamily: T.font,
+  fontSize: "0.68rem",
+  fontWeight: 700,
+  lineHeight: 1,
+  cursor: "pointer",
+  padding: 0,
+  flexShrink: 0,
+};
 
 const arrowStyle = {
   fontSize: "0.95rem",
@@ -953,6 +1246,170 @@ const badgeStyle = {
   fontSize: "0.68rem",
   fontWeight: 500,
   letterSpacing: "0.04em",
+  whiteSpace: "nowrap",
+};
+
+/* ---- 설명 창 ---- */
+
+const backdropStyle = {
+  position: "fixed",
+  inset: 0,
+  zIndex: 60,
+  background: "rgba(3, 8, 18, 0.72)",
+  backdropFilter: "blur(5px)",
+  WebkitBackdropFilter: "blur(5px)",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "1.25rem",
+  boxSizing: "border-box",
+};
+
+/*
+  **바탕이 비치지 않는 단색**이다. 카드처럼 반투명으로 두면 뒤의 카드 글자가 비쳐
+  읽기 어렵다. 긴 설명이 들어가므로 높이를 제한하고 그 안에서만 스크롤한다.
+*/
+const dialogStyle = {
+  width: "100%",
+  maxWidth: "34rem",
+  maxHeight: "85vh",
+  overflowY: "auto",
+  background: "#111c2e",
+  border: "1px solid rgba(255,255,255,0.12)",
+  borderRadius: "1.25rem",
+  boxShadow: "0 30px 70px rgba(2, 8, 20, 0.6)",
+  padding: "1.5rem 1.6rem 1.6rem",
+  display: "flex",
+  flexDirection: "column",
+  gap: "1.1rem",
+  boxSizing: "border-box",
+};
+
+const dialogPhoneStyle = { padding: "1.1rem 1.1rem 1.2rem", borderRadius: "1rem", gap: "0.9rem" };
+
+const dialogHeadStyle = { display: "flex", alignItems: "center", gap: "0.85rem" };
+
+const dialogTitleWrapStyle = {
+  display: "flex",
+  flexDirection: "column",
+  gap: "0.15rem",
+  minWidth: 0,
+  flex: 1,
+};
+
+const dialogTitleStyle = {
+  fontFamily: T.font,
+  fontSize: "1.12rem",
+  fontWeight: 600,
+  color: T.text,
+  lineHeight: 1.3,
+};
+
+const dialogKindStyle = { fontFamily: T.font, fontSize: "0.76rem", color: T.faint };
+
+const dialogCloseStyle = {
+  width: "28px",
+  height: "28px",
+  borderRadius: "50%",
+  border: "1px solid " + T.line,
+  background: "rgba(255,255,255,0.06)",
+  color: T.muted,
+  fontSize: "0.8rem",
+  lineHeight: 1,
+  cursor: "pointer",
+  flexShrink: 0,
+  padding: 0,
+};
+
+const dialogSummaryStyle = {
+  margin: 0,
+  fontFamily: T.font,
+  fontSize: "0.94rem",
+  lineHeight: 1.65,
+  color: T.muted,
+  wordBreak: "keep-all",
+};
+
+const dialogSectionStyle = { display: "flex", flexDirection: "column", gap: "0.45rem" };
+
+/* 작은 이름표 — 무엇을 읽는 자리인지 알려 준다 */
+const dialogSectionLabelStyle = {
+  margin: 0,
+  fontFamily: T.font,
+  fontSize: "0.7rem",
+  fontWeight: 600,
+  letterSpacing: "0.14em",
+  textTransform: "uppercase",
+  color: T.faint,
+};
+
+const dialogBuiltStyle = {
+  margin: 0,
+  fontFamily: T.font,
+  fontSize: "0.84rem",
+  lineHeight: 1.6,
+  color: T.muted,
+  wordBreak: "keep-all",
+};
+
+const dialogListStyle = {
+  margin: 0,
+  padding: 0,
+  listStyle: "none",
+  display: "flex",
+  flexDirection: "column",
+  gap: "0.55rem",
+};
+
+/* 글머리는 점 대신 짧은 선 — 점은 글자와 나란히 서지 않아 줄이 어긋나 보인다 */
+const dialogItemStyle = {
+  position: "relative",
+  paddingLeft: "0.95rem",
+  fontFamily: T.font,
+  fontSize: "0.87rem",
+  lineHeight: 1.6,
+  color: T.muted,
+  wordBreak: "keep-all",
+  borderLeft: "0px",
+  backgroundImage: "linear-gradient(90deg, rgba(255,255,255,0.28), rgba(255,255,255,0.28))",
+  backgroundSize: "6px 1px",
+  backgroundPosition: "0 0.8em",
+  backgroundRepeat: "no-repeat",
+};
+
+const dialogStrongStyle = { color: T.text, fontWeight: 600 };
+
+const dialogFootStyle = {
+  display: "flex",
+  alignItems: "center",
+  gap: "0.5rem",
+  flexWrap: "wrap",
+  paddingTop: "0.25rem",
+};
+
+const dialogOpenStyle = {
+  padding: "0.5rem 1rem",
+  borderRadius: "999px",
+  border: "1px solid rgba(96, 165, 250, 0.45)",
+  background: "rgba(59, 130, 246, 0.22)",
+  color: "#dbeafe",
+  fontFamily: T.font,
+  fontSize: "0.85rem",
+  fontWeight: 600,
+  cursor: "pointer",
+  whiteSpace: "nowrap",
+};
+
+const dialogGhostStyle = {
+  padding: "0.5rem 1rem",
+  borderRadius: "999px",
+  border: "1px solid " + T.line,
+  background: "rgba(255,255,255,0.05)",
+  color: T.muted,
+  fontFamily: T.font,
+  fontSize: "0.85rem",
+  fontWeight: 500,
+  cursor: "pointer",
   whiteSpace: "nowrap",
 };
 
