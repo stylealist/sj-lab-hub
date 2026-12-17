@@ -137,20 +137,23 @@ const groups = [
     accent: "#a78bfa",
     items: [
       {
-        title: "어드민",
-        gradient: "linear-gradient(135deg, #64748b 0%, #334155 100%)",
+        title: "관리자 페이지",
+        gradient: "linear-gradient(135deg, #4f46e5 0%, #312e81 100%)",
         icon: "⚙️",
-        description: "회원 · 사용량 · 배치 상태",
+        description: "서비스 상태 · 회원 · API 사용량 · 배치",
         path: "/admin",
         about: {
-          lead: "회원이 몇 명인지, API 를 얼마나 쓰는지, 수집이 잘 돌고 있는지를 지금은 DB 와 여러 도구를 따로 열어서 봅니다. 한 화면에 모으려고 자리만 잡아 뒀습니다.",
+          lead: "서비스가 살아 있는지, 회원이 얼마나 활동하는지, 공개 API 를 얼마나 쓰는지, 수집 배치가 잘 돌고 있는지를 매번 DB 와 여러 도구를 따로 열어서 확인했습니다. 그 네 가지를 한 화면에 모아 두었습니다.",
           points: [
-            "아직 안 만들었습니다.",
-            "무엇을 모아야 할지가 분명해지면 그때 만들 생각입니다.",
+            "Eureka 에 등록된 서버들의 가동 상태와 응답 시간을 한눈에 확인합니다.",
+            "임장 노트 활동 회원 수와 관심 단지, 임장 기록, 카카오 알림 연결 현황을 봅니다.",
+            "공개 API 키 현황과 최근 7 · 14 · 30일 호출량 추세, API별 오류율을 확인합니다.",
+            "부동산 실거래와 주변시설 공공데이터 표별 적재 건수와 최근 수집 시각을 봅니다.",
+            "서버 환경변수에 등록된 관리자 계정만 들어갈 수 있고, 모든 조회는 읽기 전용입니다.",
           ],
+          built: "화면은 React, 조회 서버는 Spring Boot 와 MyBatis 로 만들었습니다. DB 접속은 읽기 전용으로만 엽니다.",
         },
-        isAvailable: false,
-        status: "개발 예정",
+        isAvailable: true,
       },
       /*
         **개발 변경 로그**(2026-12-03 사용자 요청). 버전마다 "무엇을 왜 바꿨고 어떻게
@@ -366,6 +369,7 @@ const LOCAL_FEATURE_PORTS = {
   "/map": "http://localhost:4000",
   "/openapi": "http://localhost:4100",
   "/estate": "http://localhost:4200",
+  "/admin": "http://localhost:4300",
 };
 
 function resolveFeaturePath(path) {
@@ -683,7 +687,7 @@ function App() {
     없으므로 부동산 화면처럼 `createPortal` 로 빼낼 필요가 없다.
   - **Esc 로 닫힌다.** 뒷배경을 눌러도 닫히고, 창 안을 누르면 닫히지 않는다.
   - 창 안에 **"열기" 단추**를 둔다 — 읽어 보고 바로 갈 수 있어야 한다. 아직 없는 기능
-    (어드민)에는 그 단추를 두지 않는다.
+    에는 그 단추를 두지 않는다.
 */
 function AboutDialog({ feature, isPhone, onOpen, onClose }) {
   useEffect(() => {

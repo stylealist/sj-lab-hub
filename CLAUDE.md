@@ -153,7 +153,7 @@ SJ-LAB Hub는 React + Webpack 기반의 단일 페이지 랜딩 허브입니다.
 |---|---|
 | 포트폴리오 | 시설물 관리 · 임장 노트 |
 | API | OpenAPI |
-| 관리 | 어드민(개발 예정) |
+| 관리 | 관리자 페이지 · 개발 변경 로그 |
 | 시스템 | GitHub · Jenkins · ArgoCD · 쿠버네티스 · Eureka · QFieldCloud |
 
 - **`external: true` 인 카드는 새 탭으로 엽니다**(`window.open(..., "noopener,noreferrer")`).
@@ -202,7 +202,7 @@ SJ-LAB Hub는 React + Webpack 기반의 단일 페이지 랜딩 허브입니다.
     하는 일이 **가 본 집을 기록하고 비교하는 것**이고, 실거래는 그 판단에 쓰는 재료입니다.
     재료 이름을 카드에 적으면 무엇을 하러 들어가는 곳인지 알 수 없습니다. `path` 는
     `/estate` 그대로입니다(주소·포트는 바뀌지 않았습니다).
-- **관리**: 어드민(개발 예정) → 개발 변경 로그
+- **관리**: 관리자 페이지 → 개발 변경 로그
 - **시스템**(2026-12-04 사용자 지정): GitHub → Jenkins → ArgoCD → 쿠버네티스 →
   QFieldCloud → GeoServer → Eureka → **API 게이트웨이(마지막)**
   - 코드를 올리는 곳에서 시작해 **빌드 → 배포 → 돌아가는 곳**으로 흐르고, 현장 데이터와

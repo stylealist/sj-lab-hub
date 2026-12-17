@@ -8,7 +8,7 @@
 
 - **통합 서비스 라우팅 및 런치패드**: 임장 노트(부동산 실거래), 지도 시설물 관리, 공개 API 센터 등 플랫폼 하위 서비스와 운영 도구(빌드·배포·클러스터)로 연결되는 카드 인터페이스를 제공합니다.
 - **최초 SSO 인증 게이트웨이**: React 번들이 로드되기 전 `<head>` 단계에서 토큰 보유 여부를 검사하여, 미인증 사용자에게 서비스 UI가 한 프레임도 노출되지 않도록 로그인 서버(`/auth/login.html`)로 즉시 리다이렉트합니다.
-- **환경별 동적 경로 분기**: 로컬 개발 환경(포트 분리: 3000 -> 지도 4000 / OpenAPI 4100)과 운영 환경(NGINX 서브패스: `/` -> `/map/`, `/openapi/`) 간의 서비스 이동 URL을 클라이언트 환경에 맞게 동적으로 해석합니다.
+- **환경별 동적 경로 분기**: 로컬 개발 환경(포트 분리: 3000 -> 지도 4000 / OpenAPI 4100 / 임장 노트 4200 / 관리자 페이지 4300)과 운영 환경(NGINX 서브패스: `/` -> `/map/`, `/openapi/`, `/estate/`, `/admin/`) 간의 서비스 이동 URL을 클라이언트 환경에 맞게 동적으로 해석합니다.
 
 ---
 
@@ -49,8 +49,8 @@
 
 ### 3.2 환경별 이동 경로 해석 (`resolveFeaturePath`)
 각 서비스 카드의 이동 주소는 클라이언트의 `window.location.hostname`을 기반으로 동적으로 결정됩니다:
-- **로컬 환경 (`localhost` / `127.0.0.1`)**: 포트 번호 기반으로 분기 (지도 `http://localhost:4000`, OpenAPI 활용 페이지 `http://localhost:4100`). 대응 표는 `LOCAL_FEATURE_PORTS` 하나로 관리합니다.
-- **운영 환경 (`sj-lab.co.kr`)**: 동일 오리진 하위 경로 기반으로 분기 (지도 `https://sj-lab.co.kr/map/`, OpenAPI `https://sj-lab.co.kr/openapi/`)
+- **로컬 환경 (`localhost` / `127.0.0.1`)**: 포트 번호 기반으로 분기 (지도 `http://localhost:4000`, OpenAPI 활용 페이지 `http://localhost:4100`, 임장 노트 `http://localhost:4200`, 관리자 페이지 `http://localhost:4300`). 대응 표는 `LOCAL_FEATURE_PORTS` 하나로 관리합니다.
+- **운영 환경 (`sj-lab.co.kr`)**: 동일 오리진 하위 경로 기반으로 분기 (지도 `https://sj-lab.co.kr/map/`, OpenAPI `https://sj-lab.co.kr/openapi/`, 임장 노트 `https://sj-lab.co.kr/estate/`, 관리자 페이지 `https://sj-lab.co.kr/admin/`)
 
 ---
 
@@ -70,7 +70,7 @@
 |---|---|
 | **포트폴리오** | 임장 노트 · 시설물 관리 |
 | **API** | OpenAPI (공개 API 목록 · 키 발급 · 실행) |
-| **관리** | 어드민(개발 예정) · 개발 변경 로그 |
+| **관리** | 관리자 페이지 · 개발 변경 로그 |
 | **시스템** | GitHub · Jenkins · ArgoCD · 쿠버네티스 · QFieldCloud · GeoServer · Eureka · API 게이트웨이(상태) |
 
 **시스템 순서**는 코드를 올리는 곳에서 시작해 **빌드 → 배포 → 돌아가는 곳**으로 흐르고,
