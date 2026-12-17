@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 
-SJ-LAB Hub는 React + Webpack 기반의 단일 페이지 랜딩 허브입니다. 부동산 실거래, 시설물 관리(지도), 공개 API 센터 같은 하위 서비스와 바깥 운영 도구(빌드·배포·클러스터)로 진입하는 카드형 UI 하나만 제공하는 아주 작은 프로젝트입니다. 별도 라우터 없이 `window.location.href`로 각 기능 경로(`/estate`, `/map`, `/openapi`, `/admin`)로 이동하고, 바깥 주소는 새 탭으로 엽니다. 아직 개발되지 않은 기능은 클릭 시 alert만 표시합니다.
+SJ-LAB Hub는 React + Webpack 기반의 단일 페이지 랜딩 허브입니다. 임장 노트(부동산), 시설물 관리(지도), 공개 API 센터 같은 하위 서비스와 바깥 운영 도구(빌드·배포·클러스터)로 진입하는 카드형 UI 하나만 제공하는 아주 작은 프로젝트입니다. 별도 라우터 없이 `window.location.href`로 각 기능 경로(`/estate`, `/map`, `/openapi`, `/admin`)로 이동하고, 바깥 주소는 새 탭으로 엽니다. 아직 개발되지 않은 기능은 클릭 시 alert만 표시합니다.
 
 ## 명령어
 

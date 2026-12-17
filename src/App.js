@@ -485,7 +485,7 @@ function App() {
           <p style={heroEyebrowStyle}>Creative Developer &amp; Designer</p>
           <h1 style={isPhone ? { ...heroTitleStyle, ...heroTitlePhoneStyle } : heroTitleStyle}>SJ-LAB</h1>
           <p style={heroLeadStyle}>
-            지도 · 부동산 · 공개 API — 직접 만들고 운영하는 서비스를 한곳에서 엽니다.
+            지도 · 임장 노트 · 공개 API — 직접 만들고 운영하는 서비스를 한곳에서 엽니다.
           </p>
         </section>
 
