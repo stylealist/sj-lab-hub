@@ -471,6 +471,11 @@ function App() {
                   <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
                 <strong style={userIdStyle}>{username}</strong>님
+                {window.SjLabAuth && window.SjLabAuth.isOrgAdmin && window.SjLabAuth.isOrgAdmin() ? (
+                  <span style={roleAdminPillStyle}>관리자</span>
+                ) : (
+                  <span style={roleUserPillStyle}>일반계정</span>
+                )}
               </span>
             )}
             <button style={logoutButtonStyle} onClick={handleLogout} type="button">
@@ -1523,3 +1528,26 @@ const refreshButtonStyle = {
 };
 
 export default App;
+
+// 아이디 옆 "관리자 / 일반계정" 표시(2026-12-18 사용자 요청). 다섯 사이트가 같은 모양이다
+// (관리자 페이지 sj-lab-admin-web 의 Header.js 와 지도 css/components/header.css 의 .role-pill).
+const roleAdminPillStyle = {
+  marginLeft: "0.2rem",
+  padding: "0.12rem 0.45rem",
+  borderRadius: "999px",
+  background: "rgba(99, 102, 241, 0.26)",
+  border: "1px solid rgba(165, 180, 252, 0.4)",
+  color: "#c7d2fe",
+  fontSize: "0.68rem",
+  fontWeight: 600,
+  whiteSpace: "nowrap",
+  flexShrink: 0,
+};
+
+const roleUserPillStyle = {
+  ...roleAdminPillStyle,
+  // 회청색이 헤더 바탕에 묻혀 안 보였다(2026-12-18 사용자 지적) — 밝은 청록으로 바꿨다. 다섯 사이트 같은 값.
+  background: "rgba(45, 212, 191, 0.24)",
+  border: "1px solid rgba(94, 234, 212, 0.6)",
+  color: "#ccfbf1",
+};
